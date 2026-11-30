@@ -29,7 +29,7 @@ const fatiar = (baseId: string, b: Base): Tarefa[] => {
 };
 
 const doMes = (mes: number): Tarefa[] => {
-  const xs = assuntosDoMes(mes), lab = laboratorios[mes - 1];
+  const xs = assuntosDoMes(mes).filter(x => !x.aprofundamento), lab = laboratorios[mes - 1];
   const teoria = xs.flatMap(x => [
     // Leitura opcional (aprofundamento) não entra na fila nem segura a prática.
     ...obrigatorias(x).map(l => fatiar(l.id, { mes, assuntoId: x.id, tipo: "leitura", texto: `${l.tipo === "vídeo" ? "Assistir" : "Ler"}: ${l.titulo} (${l.fonte})`, minutos: minLeitura(l), url: l.url, titulo: l.titulo, fonte: l.fonte, formato: l.tipo, ...(l.curso ? { curso: true } : {}) })),
@@ -208,12 +208,12 @@ export const previsaoCursos = (done: Set<string>, valores: Valores, hoje: string
  * Simula a própria fila dia a dia (como projetarDias), então respeita o pilar e a fonte de cada parte:
  * as horas de curso só contam para o mês quando a parte de curso cai numa tarefa dele.
  */
-export const previsaoMes = (mes: number, done: Set<string>, valores: Valores, hoje: string) => {
+export const previsaoMes = (mes: number, done: Set<string>, valores: Valores, hoje: string, listaDeHoje?: Set<string>) => {
   const sim = new Set(done), falta = () => TAREFAS.some(t => t.mes === mes && !feita(t, sim, valores));
   if (!falta()) return null;
   let d = hoje < INICIO ? INICIO : hoje;
   for (let i = 0; i < 5000; i++, d = addDias(d, 1)) {
-    const partes = montarDia(d, sim, valores); if (!partes) continue;
+    const partes = d === hoje && listaDeHoje ? [[...listaDeHoje]] : montarDia(d, sim, valores); if (!partes) continue;
     partes.flat().forEach(id => { const t = tarefaById.get(id); if (t) idsParaMarcar(t, true).forEach(x => sim.add(x)); });
     if (!falta()) return d;
   }

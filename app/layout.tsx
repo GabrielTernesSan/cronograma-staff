@@ -26,9 +26,9 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Senior Abroad: Architecture, AI Engineering & Cloud",
+  title: "AI Engineer Abroad: AI Engineering & Architecture",
   description:
-    "Plano de 36 meses para chegar a sênior em IA e plataforma, fechar contrato remoto internacional e sair do Brasil com visto. Com progresso e evidências marcáveis.",
+    "Plano de 36 meses para virar AI Engineer sênior com base forte de arquitetura, fechar contrato remoto internacional e sair do Brasil com visto. Com progresso e evidências marcáveis.",
 };
 
 export const viewport: Viewport = {

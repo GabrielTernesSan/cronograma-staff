@@ -26,6 +26,7 @@ export function atrasados(hoje: Date, done: Set<string>, valores: Valores): Atra
   // Depois do fim do plano tudo conta como mês fechado.
   const mesHoje = mesDoPlano(hoje), mes = mesHoje ?? DURACAO_MESES + 1, teoriaVencida = mesHoje !== null && fase(hoje) === "prática";
   const lista = assuntos.flatMap(x => {
+    if (x.aprofundamento) return [];
     // Módulo de curso segue a fila própria e leitura opcional é aprofundamento: nenhum dos dois vira atraso.
     // A prática presa a um curso pendente também não: ainda não dá para fazê-la.
     const teoria = obrigatorias(x).filter(l => !l.curso).map(l => l.id);

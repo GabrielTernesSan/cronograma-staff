@@ -114,7 +114,7 @@ function Hoje({ h, onSelect }: { h: HojeApi; onSelect: (s: Sel) => void }) {
   const dia = hoje ?? proximo; const seg = dia ? segunda(paraData(dia.data)) : null;
   const tarefas = dia ? [...dia.partes.flatMap(p => p.tarefas), ...(hoje ? extra : [])] : [];
   const mes = tarefas[0]?.mes ?? mesDoPlano(paraData(data)) ?? undefined;
-  const previsao = mes ? previsaoMes(mes, a.done, a.valores, data) : null;
+  const previsao = mes ? previsaoMes(mes, a.done, a.valores, data, h.hoje ? h.naLista : undefined) : null;
   const atraso = mes && previsao ? diasEntre(metaMes(mes), previsao) : 0;
   const doMes = mes ? TAREFAS.filter(t => t.mes === mes) : [];
   const pctMes = pct(minutosFeitos(doMes, a.done, a.valores), minutosTotal(doMes));
@@ -461,7 +461,7 @@ function Drawer({ sel, h, onClose, onSelect }: { sel: Sel; h: HojeApi; onClose: 
     <div ref={panel} tabIndex={-1} className="h-full w-full max-w-[38rem] overflow-y-auto border-l border-line bg-bg px-5 pb-16 pt-4 shadow-2xl outline-none sm:px-7">
       <div className="sticky top-0 z-10 -mx-5 mb-4 flex justify-end bg-bg/90 px-5 py-2 backdrop-blur sm:-mx-7 sm:px-7"><Btn onClick={onClose}>fechar · esc</Btn></div>
       {sel.kind === "assunto" && <AssuntoPanel id={sel.id} onSelect={onSelect} />}
-      {sel.kind === "mes" && <MesPanel mes={sel.mes} onSelect={onSelect} />}
+      {sel.kind === "mes" && <MesPanel mes={sel.mes} h={h} onSelect={onSelect} />}
       {sel.kind === "tri" && <TriPanel id={sel.id} />}
       {sel.kind === "revisao" && <RevisaoPanel />}
       {sel.kind === "atrasos" && <AtrasosPanel h={h} onSelect={onSelect} />}
@@ -473,7 +473,7 @@ function AssuntoPanel({ id, onSelect }: { id: string; onSelect: (s: Sel) => void
   const a = useApp(); const i = assuntos.findIndex(x => x.id === id); const x = assuntos[i]; if (!x) return null;
   const ids = assuntoIds(x); const n = assuntoDone(x, a.done); const prev = assuntos[i - 1], next = assuntos[i + 1], nota = `nota-${x.id}`;
   return <article>
-    <p className="label flex items-center gap-2"><span className={`inline-block size-2 rounded-full ${DOT[x.pilar]}`} />M{String(x.mes).padStart(2, "0")} · {title(x.pilar)}</p>
+    <p className="label flex items-center gap-2"><span className={`inline-block size-2 rounded-full ${DOT[x.pilar]}`} />M{String(x.mes).padStart(2, "0")} · {title(x.pilar)}{x.aprofundamento && " · aprofundamento opcional"}</p>
     <h2 className="mt-2 text-2xl font-bold">{x.titulo}</h2>
     <p className="mt-2 text-[16px] leading-relaxed text-muted">{x.resumo}</p>
     <Bar n={n} total={ids.length} /><p className="mt-1 font-mono text-[11px] text-muted">{n}/{ids.length} itens</p>
@@ -559,10 +559,10 @@ function Cursos({ h: hojeApi, onSelect }: { h: HojeApi; onSelect: (s: Sel) => vo
 /** Título da teoria obrigatória do assunto: cursos, leituras ou os dois. */
 const rotuloTeoria = (x: Assunto) => { const ls = obrigatorias(x), v = ls.some(ehVideoCurso), a = ls.some(l => !ehVideoCurso(l)); return v && a ? "Cursos e leituras" as const : v ? "Cursos" as const : "Leituras" as const; };
 
-function MesPanel({ mes, onSelect }: { mes: number; onSelect: (s: Sel) => void }) {
+function MesPanel({ mes, h, onSelect }: { mes: number; h: HojeApi; onSelect: (s: Sel) => void }) {
   const a = useApp(); const l = laboratorios[mes - 1]; if (!l) return null;
   const ids = l.atividades.map(x => x.id);
-  const previsao = previsaoMes(mes, a.done, a.valores, hojeIso());
+  const previsao = previsaoMes(mes, a.done, a.valores, h.data ?? hojeIso(), h.hoje ? h.naLista : undefined);
   return <article>
     <p className="label">M{String(l.mes).padStart(2, "0")} · {l.fase} · {l.tipo === "projeto-integrador" ? "projeto integrador" : "laboratório"}</p>
     <h2 className="mt-2 text-2xl font-bold">{l.titulo}</h2>

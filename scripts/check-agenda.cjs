@@ -28,7 +28,7 @@ assert.equal(new Set(TAREFAS.map(t => t.id)).size, TAREFAS.length);
 assert.equal(new Set(TAREFAS.map(t => t.mes)).size, 36);
 assert.ok(TAREFAS.every(t => t.minutos > 0 && t.minutos <= 60));
 assert.ok(TAREFAS.filter(t => t.sessao).every(t => t.minutos <= SESSAO_MIN));
-for (const a of assuntos) assert.equal(TAREFAS.filter(t => t.baseId === a.pratica.id).reduce((s, t) => s + t.minutos, 0), horasPratica(a) * 60);
+for (const a of assuntos) assert.equal(TAREFAS.filter(t => t.baseId === a.pratica.id).reduce((s, t) => s + t.minutos, 0), a.aprofundamento ? 0 : horasPratica(a) * 60);
 
 // Grade: 09/11 e 10/11 são dias extras; nas outras semanas segunda e terça são livres
 assert.equal(diaDaSemana("2026-11-09").horas, 2);
