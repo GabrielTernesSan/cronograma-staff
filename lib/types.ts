@@ -1,6 +1,7 @@
 export type Pilar = "arquitetura" | "ia" | "ingles" | "carreira";
 
-export type Activity = { id: string; texto: string };
+// depende: assuntos (ids da trilha) que precisam estar concluídos antes desta atividade de laboratório.
+export type Activity = { id: string; texto: string; depende?: string[] };
 export type Evidence = { id: string; label: string; prova: string };
 
 export type Laboratorio = {
@@ -32,4 +33,4 @@ export type Trimestre = { id: string; rotulo: string; periodo: string; tema: str
 export type Destino = { pais: string; via: string; minimo: string; pros: string; contras: string };
 export type TipoLeitura = "artigo" | "doc" | "curso" | "livro" | "ferramenta" | "vídeo";
 export type Leitura = { id: string; titulo: string; fonte: string; url: string; tipo: TipoLeitura };
-export type Assunto = { id: string; mes: number; pilar: Pilar; titulo: string; resumo: string; subtopicos: Activity[]; leituras: Leitura[]; pratica: Activity };
+export type Assunto = { id: string; mes: number; pilar: Pilar; titulo: string; resumo: string; subtopicos: Activity[]; leituras: Leitura[]; pratica: Activity; horasPratica?: number };

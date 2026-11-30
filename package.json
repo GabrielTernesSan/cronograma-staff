@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "check:agenda": "node scripts/check-agenda.cjs"
+    "check:agenda": "node scripts/check-agenda.cjs",
+    "check:progresso": "node scripts/check-progresso.cjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "1.2.0",

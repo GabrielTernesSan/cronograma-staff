@@ -2,8 +2,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useApp } from "@/lib/app-context";
 import { laboratorios } from "@/lib/data/blocos";
-import { assuntoById, feita, idsParaMarcar, metaMes, previsaoMes, projetarDias, tarefaById, type Tarefa, type TipoTarefa } from "@/lib/data/agenda";
-import { diaDeEstudo, diasDaSemana, DESTINOS, DESTINOS_NOTA, DURACAO_MESES, INICIO, inicioMes, materiais, MERCADO_DADOS, MERCADO_FONTES, MERCADO_LEITURA, META_SEMANA, periodo, PILARES, RITMO_NOTA, ROTA, SEMANA, trimestres } from "@/lib/data/cronograma";
+import { assuntoById, feita, idsParaMarcar, metaMes, naParte, pilarDe, previsaoMes, projetarDias, tarefaById, type Tarefa, type TipoTarefa } from "@/lib/data/agenda";
+import { type Parte, diaDeEstudo, diasDaSemana, DESTINOS, DESTINOS_NOTA, DURACAO_MESES, INICIO, inicioMes, materiais, MERCADO_DADOS, MERCADO_FONTES, MERCADO_LEITURA, META_SEMANA, periodo, PILARES, RITMO_NOTA, ROTA, SEMANA, trimestres } from "@/lib/data/cronograma";
 import { assuntos, assuntosDoMes, horasPratica, horasTeoria, MIN_LEITURA } from "@/lib/data/trilha";
 import { diasEntre, fmtDia, fmtDiaSemana, fmtMesAno, hojeIso, paraData, paraIso } from "@/lib/datas";
 import { useHoje, type DiaHoje } from "@/lib/useHoje";
@@ -59,9 +59,9 @@ export function Roadmap() {
         <div className="overflow-x-auto border border-line bg-surface"><table className="doc-table min-w-[640px] text-[14.5px]"><thead><tr><th>Destino</th><th>Via</th><th>Mínimo 2026</th><th>Prós</th><th>Contras</th></tr></thead><tbody>{DESTINOS.map(d => <tr key={d.pais}><td className="font-semibold">{d.pais}</td><td>{d.via}</td><td className="whitespace-nowrap font-mono text-[13px]">{d.minimo}</td><td className="text-muted">{d.pros}</td><td className="text-muted">{d.contras}</td></tr>)}</tbody></table></div>
         <p className="mt-4 font-mono text-[11px] text-muted">fontes: {MERCADO_FONTES.map(([t, u], i) => <span key={u}>{i > 0 && " · "}<a className="text-accent hover:underline" href={u} target="_blank" rel="noreferrer">{t}</a></span>)}</p>
       </section>
-      <section className="mt-12 border-t border-line pt-10"><h2 className="text-2xl font-bold">Materiais e hábitos</h2><div className="mt-5 grid gap-4 md:grid-cols-2">{materiais.map(m => <label key={m.id} className="block cursor-pointer border border-line bg-surface p-5"><div className="flex gap-3"><input className="mt-1 size-4" type="checkbox" checked={done.has(m.id)} onChange={() => app.toggle(m.id)} /><div><p className="label mb-1">{m.tipo}</p><p className={done.has(m.id) ? "font-semibold text-muted line-through" : "font-semibold"}>{m.titulo}</p><p className="mt-2 text-[14.5px] leading-relaxed text-muted">{m.descricao}</p>{m.url && <a className="mt-2 inline-block font-mono text-[11px] text-accent hover:underline" href={m.url} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()}>fonte pública ↗</a>}</div></div></label>)}</div></section>
+      <section className="mt-12 border-t border-line pt-10"><h2 className="text-2xl font-bold">Materiais e hábitos</h2><div className="mt-5 grid gap-4 md:grid-cols-2">{materiais.map(m => <label key={m.id} className="block cursor-pointer border border-line bg-surface p-5"><div className="flex gap-3"><input className="mt-1 size-4" type="checkbox" checked={done.has(m.id)} onChange={() => app.toggle(m.id, !done.has(m.id))} /><div><p className="label mb-1">{m.tipo}</p><p className={done.has(m.id) ? "font-semibold text-muted line-through" : "font-semibold"}>{m.titulo}</p><p className="mt-2 text-[14.5px] leading-relaxed text-muted">{m.descricao}</p>{m.url && <a className="mt-2 inline-block font-mono text-[11px] text-accent hover:underline" href={m.url} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()}>fonte pública ↗</a>}</div></div></label>)}</div></section>
     </main>
-    <Drawer sel={sel} onClose={() => setSel(null)} onSelect={setSel} />
+    <Drawer sel={sel} onClose={() => setSel(null)} onSelect={setSel} h={hojeApi} />
   </div>;
 }
 
@@ -74,7 +74,7 @@ function Hoje({ h, onSelect }: { h: HojeApi; onSelect: (s: Sel) => void }) {
   const dia = hoje ?? proximo; const seg = dia ? segunda(paraData(dia.data)) : null;
   const tarefas = dia ? [...dia.partes.flatMap(p => p.tarefas), ...(hoje ? extra : [])] : [];
   const mes = tarefas[0]?.mes;
-  const previsao = mes ? previsaoMes(mes, a.done, a.valores, data) : null;
+  const previsao = mes ? previsaoMes(mes, a.done, a.valores, data, hoje ? tarefas.map(t => t.id) : undefined) : null;
   const atraso = mes && previsao ? diasEntre(metaMes(mes), previsao) : 0;
   const concluido = !!hoje && !!seg && hoje.partes.every(p => parteFeita(seg, hoje.dia, p.indice, a.done));
   const titulo = hoje ? `Hoje · ${fmtDiaSemana(data)}` : antesDoInicio && proximo ? `Começa ${fmtDiaSemana(proximo.data)}` : `Hoje · ${fmtDiaSemana(data)} · dia livre`;
@@ -100,26 +100,34 @@ function PartesDoDia({ dia, seg, ativo, onSelect }: { dia: DiaHoje; seg: Date; a
   return <ol className="mt-3">{dia.partes.map(p => {
     const id = parteId(seg, dia.dia.dow, p.indice), f = parteFeita(seg, dia.dia, p.indice, a.done);
     // Marcar a última tarefa da parte marca a parte; desmarcar uma tarefa desmarca a parte.
-    const aoMarcar = (t: Tarefa, valor: boolean) => { const resto = p.tarefas.filter(x => x.id !== t.id).every(x => feita(x, a.done, a.valores)); a.setMany([...idsParaMarcar(t, valor), ...(valor ? (resto ? [id] : []) : [id])], valor); };
+    const aoMarcar = (t: Tarefa, valor: boolean) => { const resto = p.tarefas.filter(x => x.id !== t.id).every(x => feita(x, a.done, a.valores)); a.setMany([...idsParaMarcar(t, valor, a.done), ...(valor ? (resto ? [id] : []) : [id])], valor); };
     return <li key={p.indice} className="border-t border-line py-3 first:border-t-0">
       <label className={`flex items-start gap-3 ${ativo ? "cursor-pointer" : ""}`}>
         {ativo && <input aria-label={`Marcar parte: ${p.texto}`} type="checkbox" className="mt-1 size-4 shrink-0" checked={f} onChange={() => a.setMany([id], !f)} />}
         <span className={`flex-1 font-semibold ${ativo && f ? "text-muted line-through" : ""}`}>{p.texto}</span>
         <span className="shrink-0 font-mono text-[12px] font-bold text-accent">{fmtH(p.horas)}</span>
       </label>
-      {p.tarefas.length > 0 && <ul className={ativo ? "ml-7" : "ml-1"}>{p.tarefas.map(t => <TarefaItem key={t.id} t={t} onSelect={onSelect} aoMarcar={ativo ? aoMarcar : undefined} />)}</ul>}
+      {p.tarefas.length > 0 && <ul className={ativo ? "ml-7" : "ml-1"}>{p.tarefas.map(t => <TarefaItem key={t.id} t={t} onSelect={onSelect} aoMarcar={ativo ? aoMarcar : undefined} parte={dia.dia.partes[p.indice]} />)}</ul>}
     </li>;
   })}</ol>;
 }
 
-function TarefaItem({ t, onSelect, aoMarcar }: { t: Tarefa; onSelect: (s: Sel) => void; aoMarcar?: (t: Tarefa, valor: boolean) => void }) {
+// Aviso quando a tarefa entrou num bloco de outro pilar (ou não-lab no bloco do lab) para o horário não ficar vazio.
+const foraDoBloco = (t: Tarefa, p: Parte) => { if (naParte(t, p)) return ""; const pilar = pilarDe(t); return `fora do bloco: ${pilar ? title(pilar) : "laboratório"} · ${TIPOS[t.tipo]}`; };
+
+function TarefaItem({ t, onSelect, aoMarcar, parte }: { t: Tarefa; onSelect: (s: Sel) => void; aoMarcar?: (t: Tarefa, valor: boolean) => void; parte?: Parte }) {
+  const fora = parte ? foraDoBloco(t, parte) : "";
   const a = useApp(); const c = feita(t, a.done, a.valores); const assunto = t.assuntoId ? assuntoById.get(t.assuntoId) : undefined;
   const texto = `${t.texto}${t.sessao ? ` — sessão ${t.sessao[0]} de ${t.sessao[1]}` : ""}`;
-  const marcar = aoMarcar ?? ((x: Tarefa, v: boolean) => a.setMany(idsParaMarcar(x, v), v));
+  const marcar = aoMarcar ?? ((x: Tarefa, v: boolean) => a.setMany(idsParaMarcar(x, v, a.done), v));
   return <li className="flex items-start gap-3 border-t border-line-soft py-2 first:border-t-0">
-    <input aria-label={texto} type="checkbox" className="mt-1 size-4 shrink-0" checked={c} onChange={() => marcar(t, !c)} />
+    {/* Evidência não se marca na mão: conta quando os campos do mês estão preenchidos (é o que libera o próximo laboratório). */}
+    {t.tipo === "evidencia"
+      ? <input aria-label={texto} type="checkbox" className="mt-1 size-4 shrink-0" checked={c} disabled title="Preencha as evidências em “abrir o mês”; a tarefa conclui sozinha." readOnly />
+      : <input aria-label={texto} type="checkbox" className="mt-1 size-4 shrink-0" checked={c} onChange={() => marcar(t, !c)} />}
     <div className="min-w-0"><p className={`text-[15px] ${c ? "text-muted line-through" : ""}`}>{t.url ? <a href={t.url} target="_blank" rel="noreferrer" className="hover:text-accent hover:underline">{texto} ↗</a> : texto}</p>
       <div className="mt-1 flex flex-wrap items-center gap-2 font-mono text-[11px] text-muted"><span>{TIPOS[t.tipo]} · ~{t.minutos} min</span>
+        {fora && <span className="text-warn" title="O bloco não tinha tarefa do tipo dele liberada; esta entrou para o horário não ficar vazio.">{fora}</span>}
         {assunto && <Btn onClick={() => onSelect({ kind: "assunto", id: assunto.id })}>{assunto.titulo}</Btn>}
         {t.tipo === "evidencia" && <Btn onClick={() => onSelect({ kind: "mes", mes: t.mes })}>abrir o mês</Btn>}
       </div>
@@ -196,7 +204,7 @@ function Semana({ h, onSelect }: { h: HojeApi; onSelect: (s: Sel) => void }) {
   const projecao = useMemo(() => {
     if (!h.data || !domingo) return null;
     const jaHoje = h.hoje ? [...h.hoje.partes.flatMap(p => p.tarefas), ...h.extra] : [];
-    const sim = new Set(a.done); jaHoje.forEach(t => idsParaMarcar(t, true).forEach(x => sim.add(x)));
+    const sim = new Set(a.done); jaHoje.forEach(t => idsParaMarcar(t, true, sim).forEach(x => sim.add(x)));
     const de = h.hoje ? paraIso(addDias(paraData(h.data), 1)) : h.data;
     return { de, dias: domingo >= de ? projetarDias(de, domingo, sim, a.valores) : new Map<string, string[][]>() };
   }, [h.data, h.hoje, h.extra, domingo, a.done, a.valores]);
@@ -219,7 +227,7 @@ function Semana({ h, onSelect }: { h: HojeApi; onSelect: (s: Sel) => void }) {
       {dias.map(d => {
         const id = diaId(seg, d.dow), partes = d.partes.map((_, i) => parteId(seg, d.dow, i)), h = horasDia(seg, d, a.done), c = h === d.horas, parcial = h > 0 && !c;
         const marcarDia = () => c ? a.setMany([id, ...partes], false) : a.setMany(partes, true);
-        const marcarParte = (i: number) => { if (!a.done.has(id)) return a.toggle(partes[i]); a.setMany([id, partes[i]], false); a.setMany(partes.filter((_, j) => j !== i), true); };
+        const marcarParte = (i: number) => { if (!a.done.has(id)) return a.toggle(partes[i], !a.done.has(partes[i])); a.setMany([id, partes[i]], false); a.setMany(partes.filter((_, j) => j !== i), true); };
         const doDia = tarefasDoDia(paraIso(dataDoDia(seg, d.dow)));
         return <div key={d.dow} className="flex items-start gap-3 border-b border-line-soft px-4 py-3 last:border-0">
           <input aria-label={`Marcar ${d.dia} inteiro`} className="mt-1 size-4 shrink-0 cursor-pointer" type="checkbox" checked={c} ref={el => { if (el) el.indeterminate = parcial; }} onChange={marcarDia} />
@@ -228,7 +236,7 @@ function Semana({ h, onSelect }: { h: HojeApi; onSelect: (s: Sel) => void }) {
             {d.partes.map((p, i) => { const f = parteFeita(seg, d, i, a.done); return <label key={i} className="mt-1 flex cursor-pointer items-start gap-2 text-[13.5px] leading-snug">
               <input className="mt-0.5 size-3.5 shrink-0" type="checkbox" checked={f} onChange={() => marcarParte(i)} />
               <span className="flex-1"><span className={`${f ? "text-muted line-through" : "text-muted"}`}>{p.texto}</span>
-                {doDia?.[i]?.length ? <ul className="mt-1 space-y-0.5">{doDia[i].map(t => { const ok = feita(t, a.done, a.valores); return <li key={t.id} className={`flex gap-1.5 text-[13px] ${ok ? "text-muted line-through" : "text-text"}`}><span aria-hidden className="text-muted">·</span><span>{t.url ? <a href={t.url} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()} className="hover:text-accent hover:underline">{t.texto} ↗</a> : t.texto}{t.sessao ? ` — sessão ${t.sessao[0]} de ${t.sessao[1]}` : ""} <span className="font-mono text-[11px] text-muted">~{t.minutos} min</span></span></li>; })}</ul> : null}
+                {doDia?.[i]?.length ? <ul className="mt-1 space-y-0.5">{doDia[i].map(t => { const ok = feita(t, a.done, a.valores); return <li key={t.id} className={`flex gap-1.5 text-[13px] ${ok ? "text-muted line-through" : "text-text"}`}><span aria-hidden className="text-muted">·</span><span>{t.url ? <a href={t.url} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()} className="hover:text-accent hover:underline">{t.texto} ↗</a> : t.texto}{t.sessao ? ` — sessão ${t.sessao[0]} de ${t.sessao[1]}` : ""} <span className="font-mono text-[11px] text-muted">~{t.minutos} min</span>{foraDoBloco(t, p) && <span className="font-mono text-[11px] text-warn"> · {foraDoBloco(t, p)}</span>}</span></li>; })}</ul> : null}
               </span><span className="shrink-0 font-mono text-[11px] text-muted">{fmtH(p.horas)}</span>
             </label>; })}
             <Plano data={dataDoDia(seg, d.dow)} pilares={d.pilares} onSelect={onSelect} /></span>
@@ -298,7 +306,7 @@ function TopicNode({ x, side, onClick }: { x: Assunto; side: "left" | "right"; o
 }
 
 /* ───────── Painel lateral ───────── */
-function Drawer({ sel, onClose, onSelect }: { sel: Sel; onClose: () => void; onSelect: (s: Sel) => void }) {
+function Drawer({ sel, onClose, onSelect, h }: { sel: Sel; onClose: () => void; onSelect: (s: Sel) => void; h: HojeApi }) {
   const panel = useRef<HTMLDivElement>(null);
   useEffect(() => { if (!sel) return; const k = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); }; window.addEventListener("keydown", k); panel.current?.focus(); panel.current?.scrollTo(0, 0); return () => window.removeEventListener("keydown", k); }, [sel, onClose]);
   if (!sel) return null;
@@ -307,7 +315,7 @@ function Drawer({ sel, onClose, onSelect }: { sel: Sel; onClose: () => void; onS
     <div ref={panel} tabIndex={-1} className="h-full w-full max-w-[36rem] overflow-y-auto border-l border-line bg-bg px-6 pb-16 pt-5 outline-none">
       <div className="mb-4 flex justify-end"><button type="button" onClick={onClose} className="border border-line px-2.5 py-1 font-mono text-[11px] text-muted hover:border-accent hover:text-accent">fechar · esc</button></div>
       {sel.kind === "assunto" && <AssuntoPanel id={sel.id} onSelect={onSelect} />}
-      {sel.kind === "mes" && <MesPanel mes={sel.mes} onSelect={onSelect} />}
+      {sel.kind === "mes" && <MesPanel mes={sel.mes} onSelect={onSelect} h={h} />}
       {sel.kind === "tri" && <TriPanel id={sel.id} />}
     </div>
   </div>;
@@ -324,7 +332,7 @@ function AssuntoPanel({ id, onSelect }: { id: string; onSelect: (s: Sel) => void
     <div className="mt-6 border border-line bg-surface px-4 py-3 text-[14.5px]"><p><strong>Ordem:</strong> primeiro a teoria (~{horasTeoria(x)}h), depois a prática (~{horasPratica(x)}h). Comece a prática quando conseguir explicar cada subtópico em voz alta sem consultar.</p></div><h3 className="mt-7 text-lg font-bold">Passo 1 · Teoria <span className="font-mono text-[12px] font-normal text-muted">~{horasTeoria(x)}h</span></h3><h3 className="label mt-3 mb-1">O que estudar</h3>{x.subtopicos.map(s => <Check key={s.id} id={s.id} text={s.texto} />)}
     <h3 className="label mt-7 mb-1">Leituras</h3>
     <ul>{x.leituras.map(l => <li key={l.id} className="flex items-start gap-3 border-t border-line-soft py-3 first:border-t-0">
-      <input aria-label={`Marcar como lida: ${l.titulo}`} className="mt-1.5 size-4 shrink-0" type="checkbox" checked={a.done.has(l.id)} onChange={() => a.toggle(l.id)} />
+      <input aria-label={`Marcar como lida: ${l.titulo}`} className="mt-1.5 size-4 shrink-0" type="checkbox" checked={a.done.has(l.id)} onChange={() => a.toggle(l.id, !a.done.has(l.id))} />
       <div className="min-w-0"><a href={l.url} target="_blank" rel="noreferrer" className={`font-medium hover:text-accent hover:underline ${a.done.has(l.id) ? "text-muted line-through" : ""}`}>{l.titulo} ↗</a><p className="font-mono text-[11px] text-muted">{l.fonte} · {l.tipo} · ~{MIN_LEITURA[l.tipo]} min</p></div>
     </li>)}</ul>
     <h3 className="mt-8 text-lg font-bold">Passo 2 · Prática <span className="font-mono text-[12px] font-normal text-muted">~{horasPratica(x)}h</span></h3><Check id={x.pratica.id} text={x.pratica.texto} />
@@ -336,10 +344,14 @@ function AssuntoPanel({ id, onSelect }: { id: string; onSelect: (s: Sel) => void
   </article>;
 }
 
-function MesPanel({ mes, onSelect }: { mes: number; onSelect: (s: Sel) => void }) {
-  const a = useApp(); const l = laboratorios[mes - 1]; if (!l) return null;
+function MesPanel({ mes, onSelect, h }: { mes: number; onSelect: (s: Sel) => void; h: HojeApi }) {
+  const a = useApp(); const l = laboratorios[mes - 1];
+  // Mesma data e mesma lista congelada do painel Hoje, para as duas previsões baterem. Só refaz quando o progresso muda.
+  const listaDeHoje = h.hoje ? [...h.hoje.partes.flatMap(p => p.tarefas), ...h.extra].map(t => t.id) : undefined;
+  const chaveHoje = listaDeHoje?.join(",");
+  const previsao = useMemo(() => h.data ? previsaoMes(mes, a.done, a.valores, h.data, listaDeHoje) : null, [mes, a.done, a.valores, h.data, chaveHoje]); // chaveHoje (texto) no lugar do array, que muda de identidade a cada render
+  if (!l) return null;
   const ids = l.atividades.map(x => x.id);
-  const previsao = previsaoMes(mes, a.done, a.valores, hojeIso());
   return <article>
     <p className="label">M{String(l.mes).padStart(2, "0")} · {l.fase} · {l.tipo === "projeto-integrador" ? "projeto integrador" : "laboratório"}</p>
     <h2 className="mt-2 text-2xl font-bold">{l.titulo}</h2>
@@ -368,7 +380,7 @@ function TriPanel({ id }: { id: string }) {
 }
 
 function Info({ h, x }: { h: string; x: string[] }) { return <div><p className="label mb-2">{h}</p><ul className="space-y-1.5 text-[14.5px] leading-relaxed text-muted">{x.map(y => <li key={y}>{y}</li>)}</ul></div>; }
-function Check({ id, text }: { id: string; text: string }) { const a = useApp(); const c = a.isDone(id); return <label className="flex cursor-pointer items-start gap-2 border-t border-line-soft py-2 first:border-t-0"><input className="mt-1 size-4 shrink-0" type="checkbox" checked={c} onChange={() => a.toggle(id)} /><span className={c ? "text-[15px] text-muted line-through" : "text-[15px]"}>{text}</span></label>; }
+function Check({ id, text }: { id: string; text: string }) { const a = useApp(); const c = a.isDone(id); return <label className="flex cursor-pointer items-start gap-2 border-t border-line-soft py-2 first:border-t-0"><input className="mt-1 size-4 shrink-0" type="checkbox" checked={c} onChange={() => a.toggle(id, !c)} /><span className={c ? "text-[15px] text-muted line-through" : "text-[15px]"}>{text}</span></label>; }
 function Bar({ n, total }: { n: number; total: number }) { return <div className="mt-4 h-1 bg-line"><div className="h-full bg-accent" style={{ width: `${pct(n, total)}%` }} /></div>; }
 function Stat({ l, v }: { l: string; v: string }) { return <div className="flex gap-1.5"><dt className="uppercase tracking-wider">{l}</dt><dd className="font-semibold text-text">{v}</dd></div>; }
 function Btn({ children, onClick, active, danger }: { children: React.ReactNode; onClick: () => void; active?: boolean; danger?: boolean }) { return <button type="button" onClick={onClick} aria-pressed={active} className={`inline-flex items-center border px-2.5 py-1 font-mono text-[11px] ${danger ? "border-warn text-warn" : active ? "border-accent bg-accent/10 text-accent" : "border-line text-muted hover:border-accent hover:text-accent"}`}>{children}</button>; }

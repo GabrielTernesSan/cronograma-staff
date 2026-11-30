@@ -7,7 +7,7 @@ import { hojeIso } from "./datas";
 
 // O dia é "congelado": as tarefas são escolhidas na primeira abertura do dia e não mudam
 // quando você marca algo. Num dia novo, recomeça da próxima pendente (dia perdido empurra tudo).
-const KEY = "cronograma-staff:hoje:v3";
+const KEY = "cronograma-staff:hoje:v4"; // v4: listas montadas com sessões de 30 min e lab em ordem
 type Salvo = { data: string; partes: string[][]; extra: string[] };
 
 const ler = (): Salvo | null => { try { const v = JSON.parse(localStorage.getItem(KEY) ?? "null"); return v && typeof v.data === "string" && Array.isArray(v.partes) && Array.isArray(v.extra) ? v : null; } catch { return null; } };
@@ -39,7 +39,7 @@ export function useHoje() {
   }, [app.loaded, app.done, app.valores]);
   const adiantar = useCallback(() => setSalvo(s => {
     if (!s) return s; const usadas = new Set([...s.partes.flat(), ...s.extra]);
-    const prox = proximaTarefa(app.done, app.valores, usadas); if (!prox) return s;
+    const prox = proximaTarefa(app.done, app.valores, usadas, s.data); if (!prox) return s;
     const novo = { ...s, extra: [...s.extra, prox.id] }; gravar(novo); return novo;
   }), [app.done, app.valores]);
   const hoje = salvo ? expandir(salvo.data, salvo.partes) : null;
