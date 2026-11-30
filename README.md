@@ -1,39 +1,34 @@
-# Senior Abroad: Architecture, AI Engineering & Cloud
+# .NET, Arquitetura e Engenharia de IA
 
-Roadmap de 36 meses (início em 10/11/2026, até nov/2029), com oito horas semanais como referência, para chegar a sênior em IA e plataforma, fechar um contrato remoto internacional e sair do Brasil com visto de trabalho.
+Roadmap de 36 etapas, com oito horas semanais como referência. O projeto é uma plataforma interna em ASP.NET Core que evolui com um assistente de documentação e operação. C# é a linguagem da aplicação. Python entra nos experimentos de machine learning, treino e avaliação. O plano mantém inglês, carreira internacional e preparação para mudança.
 
-## O que mudou
+| Etapa | Entrega |
+| --- | --- |
+| M1–M3 | API C# com saída estruturada, arquitetura hexagonal, testes de integração e RAG com PostgreSQL/pgvector. |
+| M4–M6 | Avaliação em CI, autorização antes da recuperação e workflow de leitura com MCP. |
+| M7–M12 | DDD, comparação entre regras, ML clássico e LLM, infraestrutura reproduzível, RAG híbrido e system design. |
+| M13–M24 | Eventos, consistência, observabilidade, SLOs, gateway de modelos, agentes com estado e portfólio técnico. |
+| M25–M36 | Governança, modernização, treino com PyTorch, inferência de modelos abertos e liderança técnica. |
 
-- 36 laboratórios mensais em 12 trimestres, divididos em três anos: base sênior com IA, contrato remoto internacional e mudança com visto.
-- Os laboratórios técnicos da versão anterior (especificação, Clean Architecture, RAG, agentes, evals, segurança, plataforma, eventos, SRE, governança) continuam; produto, receita e SaaS saíram do caminho principal.
-- Novas trilhas de Inglês e Carreira & mudança: portfólio público, entrevistas de system design, busca de vaga, contrato, documentos, visto, saída fiscal e chegada.
-- Seção de mercado (o que as vagas pedem em 2026 e leitura de futuro) e tabela de destinos com o salário mínimo de visto de 2026.
-- Ritmo de 8h/semana, de quarta a domingo (1h na quarta, 1h30 na quinta e na sexta, 2h no sábado e no domingo), com uma grade fixa por pilar no topo da página: checkbox por dia, horas do mês e ofensiva de semanas focadas (6h ou mais).
+## Cursos na trilha
 
-## Reordenação de nov/2026
+A aba **Cursos** mostra a fila. A tabela indica em que etapa cada conteúdo vira prática. O catálogo público da Formação IA agrupa os temas em 12 módulos. O histórico do projeto registra os primeiros módulos já feitos na plataforma, cuja numeração pode ser diferente. A fila usa a revisão por assunto para reaproveitar esse estudo.
 
-- Meses 1–6 montam o harness de IA do time (Codex + Claude Code): instruções, skills e permissões, ferramentas e MCP, evals no CI, segurança, custo e write-up. Cada laboratório entrega uma peça em um repositório real.
-- Meses 7–12 ficam com a PoC: especificação, Clean Architecture, cloud, RAG, escala e Integrador I.
-- Saíram os laboratórios de classificador, agente de deploy, LLMOps, segurança, cloud avançada e portfólio; os assuntos deles foram para o harness ou para a folga dos anos 2 e 3.
-- A troca de mês de cada assunto está na tabela `MES` de `lib/data/trilha.ts`. O id continua o do mês original, então o progresso marcado não se perde.
+| Formação | Aplicação no roteiro |
+| --- | --- |
+| [Branas · Arquitetura de Software](https://www.branas.io/formacoes/arquitetura-de-software) | Testes, Test Patterns, hexagonal e Clean Architecture no M2. SOLID e DDD no M7. Infraestrutura em Docker, CI, Terraform e AWS nos M2, M4, M9 e M17. APIs no M2, microservices conforme retries, eventos e consistência entram no M11–M13. Design Patterns no M24–M25, frontend no M26 e refactoring no M28. |
+| [Branas · Inteligência Artificial](https://branas.io/formacoes/inteligencia-artificial) | LLMs no M1 e RAG no M3. Harness, Rules e Spec-Driven para trabalhar no repositório no M4. Context, Skills, MCP e construção de agentes no M6. Second Brain no M25. OpenClaw e Hermes nos M27 e M29 para comparar autonomia e operação com o workflow .NET. |
+| Alura · Qualidade e IA | [Testes de integração em APIs .NET](https://www.alura.com.br/curso-online-testes-dotnet-aplicando-testes-integracao-apis) no M2, [avaliação no CI com DeepEval](https://www.alura.com.br/curso-online-gitactions-mlflow-deepeval) no M4 e [MCP](https://www.alura.com.br/curso-online-model-context-protocol) no M6. Os exemplos de avaliação em Python informam os critérios aplicados à API .NET. |
+| Alura · ML e recuperação | [Scikit-learn](https://www.alura.com.br/curso-online-python-scikit-learn-regressao-classificacao-clustering) no M8 para a baseline, [RAG avançado](https://www.alura.com.br/curso-online-langchain-rag-avancado) no M22 e [PyTorch](https://www.alura.com.br/curso-online-treinando-rede-neural-pytorch) no M31 para praticar treino e validação. |
+| Alura · Operação | [Terraform](https://www.alura.com.br/curso-online-terraform-provisionando-infraestrutura-na-nuvem) e [OpenTelemetry/Grafana](https://www.alura.com.br/curso-online-observabilidade-e-monitoramento-em-ambientes-distribuidos) no M9, [Langfuse](https://www.alura.com.br/curso-online-langfuse-observabilidade-llms) no M13. Transponha os conceitos de Terraform do exemplo AWS para o ambiente Azure da PoC. |
 
-## Hoje
+Para a prática em C#, use as referências de [Microsoft.Extensions.AI](https://learn.microsoft.com/en-us/dotnet/core/extensions/artificial-intelligence), [avaliação de modelos](https://learn.microsoft.com/en-us/dotnet/ai/evaluation/libraries) e [Agent Framework](https://learn.microsoft.com/en-us/agent-framework/overview/). A duração de cada curso Alura na agenda é uma estimativa para as aulas. A carga divulgada no catálogo inclui outros tipos de atividade.
 
-No topo da página, o painel **Hoje** abre o dia da grade semanal (quarta a domingo; segunda e terça livres) e coloca, em cada parte do dia, as tarefas da trilha que cabem nela: teoria do pilar do dia, prática (só depois da teoria do mesmo assunto), laboratório, inglês e carreira. Dia perdido não vira atraso: o próximo dia de estudo começa da tarefa pendente seguinte. A data de início (`INICIO`), a grade (`SEMANA`, com a `fonte` de cada parte) e o tamanho das sessões (`SESSAO_MIN`) ficam em `lib/data/cronograma.ts`; a fila de tarefas e a montagem do dia, em `lib/data/agenda.ts`.
+## Agenda e progresso
 
-A lista fica fixa durante o dia, salva em `cronograma-staff:hoje:v2`; ao concluí-la, é possível adiantar a próxima tarefa. Tarefas de mais de 1h são divididas em sessões de 30 min, e a última conclui o item da trilha. Marcar a última tarefa de uma parte marca a parte na grade da semana (horas e ofensiva). Em dia livre ou antes do início, o painel mostra a prévia do próximo dia de estudo; em desenvolvimento, `?hoje=2026-11-11` simula a data. `npm run check:agenda` testa as regras.
+O painel **Hoje** monta as tarefas da grade de quarta a domingo. A lista fica fixa durante o dia e a prática aparece depois da teoria do mesmo assunto. Cursos têm janelas próprias e podem avançar antes do mês em que serão aplicados. No primeiro ano, os laboratórios seguem a ordem de evolução da PoC. Em desenvolvimento, `?hoje=2026-11-11` simula a data.
 
-## Dados e progresso
-
-O conteúdo está em `lib/data/blocos.ts` e `lib/data/cronograma.ts`. A interface está em `components/Roadmap.tsx`.
-
-Os módulos das formações de IA e de Arquitetura do Branas estão em `lib/data/cursos.ts`. Cada módulo entra como vídeo no assunto da trilha que cobre o mesmo tema, com a duração das aulas, e vai para o painel Hoje no mês desse assunto. Módulos sem assunto equivalente ganharam assuntos novos: SOLID no mês 7, design patterns nos meses 24–25, Second Brain no 25, frontend no 26, OpenClaw no 27 e Hermes no 29.
-
-Os assuntos de aprofundamento em AI Engineering ficam no mapa, fora da fila obrigatória e dos atrasos.
-
-O progresso é salvo em `cronograma-staff:v5:local`, com exportação e importação em JSON. A primeira abertura mantém as marcações da chave anterior `cronograma-staff:v4`. A chave `cronograma-staff:v3` continua disponível no exportável como histórico legado.
-
-Com token, o app sincroniza marcações, evidências e cartões de revisão com o Neon. Cada gravação confere a revisão do banco e, em caso de conflito, reaplica as mudanças locais sobre a versão mais recente.
+Os dados do plano ficam em `lib/data`. O progresso é salvo em `cronograma-staff:v5:local`, com exportação e importação JSON. Os assuntos e cursos reaproveitados mantêm seus IDs. Os laboratórios reescritos têm IDs próprios e as marcações anteriores continuam no backup. Com token, o app sincroniza marcações, evidências e cartões de revisão com o Neon.
 
 ## Rodar localmente
 

@@ -172,7 +172,7 @@ function TarefaItem({ g, onSelect, aoMarcar }: { g: Tarefa[]; onSelect: (s: Sel)
   const titulo = t.titulo ?? t.texto, tipo = tarefaDeVideoCurso(t) ? "curso" : t.formato === "vídeo" ? "vídeo" : t.formato === "curso" ? "curso" : TIPOS[t.tipo];
   const marcar = aoMarcar ?? ((xs: Tarefa[], v: boolean) => a.setMany(xs.flatMap(x => idsParaMarcar(x, v)), v));
   return <li className="flex items-start gap-3 px-4 py-3">
-    <input aria-label={titulo} type="checkbox" className="mt-0.5 size-4 shrink-0" checked={c} onChange={() => marcar(g, !c)} />
+    <input aria-label={titulo} type="checkbox" className="mt-0.5 size-4 shrink-0" checked={c} disabled={t.tipo === "evidencia"} onChange={() => marcar(g, !c)} />
     <div className="min-w-0 flex-1">
       <p className={`text-[14.5px] leading-snug ${c ? "text-muted line-through" : ""}`}>{t.url ? <a href={t.url} target="_blank" rel="noreferrer" className="hover:text-accent hover:underline">{titulo} <span aria-hidden className="text-muted">↗</span></a> : titulo}</p>
       <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[12px] text-muted">
@@ -408,7 +408,7 @@ function Trilha({ onSelect }: { onSelect: (s: Sel) => void }) {
   return <section aria-labelledby="trilha-h">
     <div className="card p-5 sm:p-6">
       <p className="label">36 meses do plano · {fmtMesAno(INICIO)} → {fmtMesAno(metaMes(36))} · 8h por semana</p>
-      <h1 id="trilha-h" className="mt-1 max-w-[30ch] text-[26px] font-bold leading-tight tracking-tight">Senior Abroad: Architecture, AI Engineering &amp; Cloud</h1>
+      <h1 id="trilha-h" className="mt-1 max-w-[30ch] text-[26px] font-bold leading-tight tracking-tight">.NET, Arquitetura e Engenharia de IA</h1>
       <p className="mt-2 max-w-[75ch] text-[14.5px] leading-relaxed text-muted">Sênior de .NET e Azure que constrói e opera sistemas com IA em produção. A saída do Brasil vem em dois passos: um contrato remoto internacional e, depois, a mudança com visto patrocinado.</p>
       <ol className="mt-4 flex flex-wrap gap-2">{ROTA.map(r => <li key={r.codigo} className="rounded-lg bg-surface2 px-3 py-2"><span className="block font-display text-[15px] font-bold">{r.codigo}</span><span className="text-[12px] text-muted">{r.quando} · {r.texto}</span></li>)}</ol>
       <dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-5">{stats.map(([l, v]) => <div key={l} className="rounded-lg border border-line-soft px-3 py-2"><dt className="text-[12px] text-muted">{l}</dt><dd className="font-mono text-[18px] font-bold">{v}</dd></div>)}</dl>
@@ -473,7 +473,7 @@ function AssuntoPanel({ id, onSelect }: { id: string; onSelect: (s: Sel) => void
   const a = useApp(); const i = assuntos.findIndex(x => x.id === id); const x = assuntos[i]; if (!x) return null;
   const ids = assuntoIds(x); const n = assuntoDone(x, a.done); const prev = assuntos[i - 1], next = assuntos[i + 1], nota = `nota-${x.id}`;
   return <article>
-    <p className="label flex items-center gap-2"><span className={`inline-block size-2 rounded-full ${DOT[x.pilar]}`} />M{String(x.mes).padStart(2, "0")} · {title(x.pilar)}{x.aprofundamento && " · aprofundamento opcional"}</p>
+    <p className="label flex items-center gap-2"><span className={`inline-block size-2 rounded-full ${DOT[x.pilar]}`} />M{String(x.mes).padStart(2, "0")} · {title(x.pilar)}</p>
     <h2 className="mt-2 text-2xl font-bold">{x.titulo}</h2>
     <p className="mt-2 text-[16px] leading-relaxed text-muted">{x.resumo}</p>
     <Bar n={n} total={ids.length} /><p className="mt-1 font-mono text-[11px] text-muted">{n}/{ids.length} itens</p>
@@ -520,7 +520,7 @@ function Cursos({ h: hojeApi, onSelect }: { h: HojeApi; onSelect: (s: Sel) => vo
     <div className="card p-5 sm:p-6">
       <p className="label">Fila própria · {horasSemana}h por semana</p>
       <h1 id="cursos-h" className="mt-1 text-[26px] font-bold leading-tight tracking-tight">Cursos</h1>
-      <p className="mt-2 max-w-[75ch] text-[14.5px] leading-relaxed text-muted">Os módulos do Branas, os cursos da Alura e as leituras em português (no lugar dos módulos da Formação IA que você já fez) são a teoria dos assuntos técnicos. Eles andam toda semana na ordem abaixo, sem esperar o mês do assunto. Os outros artigos de cada assunto ficam como aprofundamento opcional. Nos cursos da Alura, a duração é 40% da carga anunciada (a carga inclui exercícios) até ser conferida na plataforma.</p>
+      <p className="mt-2 max-w-[75ch] text-[14.5px] leading-relaxed text-muted">Os módulos do Branas, os cursos da Alura e as leituras técnicas selecionadas são a teoria dos assuntos técnicos. Eles andam toda semana na ordem abaixo, sem esperar o mês do assunto. Os outros artigos de cada assunto ficam como aprofundamento opcional. Nos cursos da Alura, a duração é 40% da carga anunciada (a carga inclui exercícios) até ser conferida na plataforma.</p>
       <dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
         <div className="rounded-lg border border-line-soft px-3 py-2"><dt className="text-[12px] text-muted">feito</dt><dd className="font-mono text-[18px] font-bold">{pct(total - restante, total)}%</dd></div>
         <div className="rounded-lg border border-line-soft px-3 py-2"><dt className="text-[12px] text-muted">faltam</dt><dd className="font-mono text-[18px] font-bold">{h(restante)} de {h(total)}</dd></div>

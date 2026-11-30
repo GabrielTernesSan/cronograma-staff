@@ -33,4 +33,4 @@ export type Destino = { pais: string; via: string; minimo: string; pros: string;
 export type TipoLeitura = "artigo" | "doc" | "curso" | "livro" | "ferramenta" | "vídeo";
 // curso: módulo de curso (teoria obrigatória, com fila própria). opcional: aprofundamento, fora da fila e sem contar atraso.
 export type Leitura = { id: string; titulo: string; fonte: string; url: string; tipo: TipoLeitura; minutos?: number; curso?: true; opcional?: true };
-export type Assunto = { id: string; mes: number; pilar: Pilar; titulo: string; resumo: string; subtopicos: Activity[]; leituras: Leitura[]; pratica: Activity; horasPratica?: number; aprofundamento?: true };
+export type Assunto = { id: string; mes: number; pilar: Pilar; titulo: string; resumo: string; subtopicos: Activity[]; leituras: Leitura[]; pratica: Activity; horasPratica?: number };

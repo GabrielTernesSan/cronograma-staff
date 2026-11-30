@@ -19,7 +19,7 @@ export const quarterDone = (t: Trimestre, done: Set<string>, valores: Valores) =
 export const pct = (part: number, total: number) => total === 0 ? 0 : Math.round((part / total) * 100);
 // Subtópicos e leituras opcionais (aprofundamento) não contam: o assunto fecha com os cursos, as leituras obrigatórias e a prática.
 export const assuntoIds = (x: Assunto) => [...obrigatorias(x).map((l) => l.id), x.pratica.id];
-export const ALL_ASSUNTO_IDS = assuntos.filter(x => !x.aprofundamento).flatMap(assuntoIds);
+export const ALL_ASSUNTO_IDS = assuntos.flatMap(assuntoIds);
 // Módulos de curso de verdade (Branas e Alura); as leituras em português ficam de fora do contador.
 export const ALL_CURSO_IDS = MODULOS.filter((m) => m.formacao !== "leitura").map((m) => m.id);
 

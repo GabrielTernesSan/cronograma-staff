@@ -29,7 +29,7 @@ const fatiar = (baseId: string, b: Base): Tarefa[] => {
 };
 
 const doMes = (mes: number): Tarefa[] => {
-  const xs = assuntosDoMes(mes).filter(x => !x.aprofundamento), lab = laboratorios[mes - 1];
+  const xs = assuntosDoMes(mes), lab = laboratorios[mes - 1];
   const teoria = xs.flatMap(x => [
     // Leitura opcional (aprofundamento) não entra na fila nem segura a prática.
     ...obrigatorias(x).map(l => fatiar(l.id, { mes, assuntoId: x.id, tipo: "leitura", texto: `${l.tipo === "vídeo" ? "Assistir" : "Ler"}: ${l.titulo} (${l.fonte})`, minutos: minLeitura(l), url: l.url, titulo: l.titulo, fonte: l.fonte, formato: l.tipo, ...(l.curso ? { curso: true } : {}) })),
@@ -107,8 +107,16 @@ export const ehCurso = (t: Tarefa) => !!t.curso;
 /** Tarefa de módulo de curso em vídeo (não uma leitura da fila de cursos). */
 export const tarefaDeVideoCurso = (t: Tarefa) => !!t.curso && t.formato === "vídeo";
 const ehLab = (t: Tarefa) => t.tipo === "lab" || t.tipo === "evidencia";
-// Prática só depois de terminar a teoria do mesmo assunto.
-const pronta = (t: Tarefa, done: Set<string>, valores: Valores) => t.tipo !== "pratica" || !t.assuntoId || (teoriaDe.get(t.assuntoId) ?? []).every(x => feita(x, done, valores));
+const labDoMes = Array.from({ length: 37 }, (_, mes) => TAREFAS.filter(t => t.mes === mes && ehLab(t)));
+// A mesma PoC evolui no primeiro ano: a atividade espera as anteriores e a conclusão do laboratório anterior.
+const pronta = (t: Tarefa, done: Set<string>, valores: Valores) => {
+  if (ehLab(t) && t.mes <= 12) {
+    const doMes = labDoMes[t.mes];
+    const anteriores = doMes.slice(0, doMes.findIndex(x => x.baseId === t.baseId));
+    return anteriores.every(x => feita(x, done, valores)) && labDoMes[t.mes - 1].every(x => feita(x, done, valores));
+  }
+  return t.tipo !== "pratica" || !t.assuntoId || (teoriaDe.get(t.assuntoId) ?? []).every(x => feita(x, done, valores));
+};
 
 // Em ordem de preferência: se a primeira lista estiver vazia, a parte usa a seguinte (o horário nunca fica vazio à toa).
 const filtros = (p: Parte): ((t: Tarefa) => boolean)[] => {

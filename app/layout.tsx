@@ -26,9 +26,9 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "AI Engineer Abroad: AI Engineering & Architecture",
+  title: ".NET, Arquitetura e Engenharia de IA",
   description:
-    "Plano de 36 meses para virar AI Engineer sênior com base forte de arquitetura, fechar contrato remoto internacional e sair do Brasil com visto. Com progresso e evidências marcáveis.",
+    "Plano de 36 meses com .NET, arquitetura de software e engenharia de IA, fechar contrato remoto internacional e sair do Brasil com visto. Com progresso e evidências marcáveis.",
 };
 
 export const viewport: Viewport = {

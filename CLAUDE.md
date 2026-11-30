@@ -8,8 +8,8 @@ Personal 36-month study roadmap (Next.js 16 App Router, React 19, Tailwind 4, Ty
 
 - `npm run dev` / `npm run build` / `npm run start`
 - `npm run typecheck`: `tsc --noEmit`
-- `npm run check:agenda`: the only test suite. `scripts/check-agenda.cjs` is a plain Node script that transpiles the `lib/` `.ts` files on the fly with `typescript` and runs `node:assert` checks on dates, the task queue and the day planner. There's no test runner and no way to run a single test; to check one thing, add or edit an assertion in that script.
-- Before committing: `typecheck`, `check:agenda`, `build` (README order).
+- `npm run check:agenda`: `scripts/check-agenda.cjs` is a plain Node script that transpiles the `lib/` `.ts` files on the fly with `typescript` and runs `node:assert` checks on dates, the task queue and the day planner. There's no test runner and no way to run a single test; to check one thing, add or edit an assertion in that script.
+- Before committing: `typecheck`, `check:agenda`, `check:progresso`, `build`.
 - Dev only: `?hoje=YYYY-MM-DD` in the URL simulates the current date for the Hoje panel.
 
 ## Architecture
@@ -27,9 +27,9 @@ Personal 36-month study roadmap (Next.js 16 App Router, React 19, Tailwind 4, Ty
 
 **State and sync:**
 - `lib/progresso.ts`: `parse`/`saved` define the persisted JSON shape (`version: 5`). `parse` must keep accepting older payloads, defaulting any missing field.
-- `lib/useProgress.ts`: client hook. The source of truth is localStorage `cronograma-staff:v4`; the old `v3` state is kept as `legacy` but never counted. Changes are debounced into a PUT to `/api/progresso` with a bearer token kept in localStorage. On load it uses whichever copy, server or local, has the newer `savedAt`.
+- `lib/useProgress.ts`: client hook. The source of truth is localStorage `cronograma-staff:v5:local`. The previous roadmap progress is kept in exports. Changes are debounced into a revision-checked PUT to `/api/progresso` with a bearer token. On conflict the client reapplies local changes over the server revision.
 - `app/api/progresso/route.ts` + `lib/db.ts`: Neon Postgres, a single row `id='default'` holding a jsonb column. GET is public; PUT requires `PROGRESSO_TOKEN`. Env (`.env.local`): `DATABASE_URL`, `PROGRESSO_TOKEN`. `lib/db.ts` is server-only.
-- `lib/useHoje.ts`: "freezes" the day's task list in localStorage `cronograma-staff:hoje:v2` the first time the day is opened.
+- `lib/useHoje.ts`: "freezes" the day's task list in localStorage `cronograma-staff:hoje:v3` the first time the day is opened.
 - `lib/app-context.tsx`: `AppProvider`/`useApp` provides progress plus filters. `components/Roadmap.tsx` is the whole UI.
 
 **Import constraint:** everything `check-agenda.cjs` loads (`lib/data/*`, `lib/datas.ts` and what they import) must use relative imports, not the `@/` alias, and may import from client modules only with `import type`. The script resolves modules with plain `require`.

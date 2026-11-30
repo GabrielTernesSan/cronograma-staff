@@ -28,7 +28,7 @@ assert.equal(new Set(TAREFAS.map(t => t.id)).size, TAREFAS.length);
 assert.equal(new Set(TAREFAS.map(t => t.mes)).size, 36);
 assert.ok(TAREFAS.every(t => t.minutos > 0 && t.minutos <= 60));
 assert.ok(TAREFAS.filter(t => t.sessao).every(t => t.minutos <= SESSAO_MIN));
-for (const a of assuntos) assert.equal(TAREFAS.filter(t => t.baseId === a.pratica.id).reduce((s, t) => s + t.minutos, 0), a.aprofundamento ? 0 : horasPratica(a) * 60);
+for (const a of assuntos) assert.equal(TAREFAS.filter(t => t.baseId === a.pratica.id).reduce((s, t) => s + t.minutos, 0), horasPratica(a) * 60);
 
 // Grade: 09/11 e 10/11 são dias extras; nas outras semanas segunda e terça são livres
 assert.equal(diaDaSemana("2026-11-09").horas, 2);
@@ -70,7 +70,7 @@ const domingo = montarDia("2026-11-15", comTeoria, {}), pIa = SEMANA.find(d => d
 assert.ok(domingo[pIa].map(T).some(t => t.tipo === "pratica" && t.assuntoId === ia.id), "prática de IA aparece no domingo");
 
 // Sessões: a última marca a prática original; desmarcar desfaz
-const sessoes = TAREFAS.filter(t => t.baseId === assuntos[0].pratica.id);
+const sessoes = TAREFAS.filter(t => t.baseId === assuntos.find(x => horasPratica(x) > 1).pratica.id);
 assert.ok(sessoes.length > 1);
 const s = new Set(); sessoes.slice(0, -1).forEach(t => idsParaMarcar(t, true).forEach(x => s.add(x)));
 assert.ok(!s.has(sessoes[0].baseId));
@@ -158,6 +158,15 @@ assert.ok(atrasados(depoisMes1, cursoFeito, {}).assuntos.some(x => x.ids.include
 const tudo = projetarDias("2026-11-09", metaMes(36), new Set(), {}), fecha = {};
 for (const [d, ps] of tudo) ps.flat().forEach(id => { fecha[T(id).mes] = d; });
 for (let m = 1; m <= 36; m++) assert.ok(fecha[m] && fecha[m] <= metaMes(m), `M${m}: fecha em ${fecha[m]}, meta ${metaMes(m)}`);
+const diaAgendado = new Map([...tudo].flatMap(([dia, partes]) => partes.flat().map(id => [id, dia])));
+for (let m = 2; m <= 12; m++) {
+  const primeira = TAREFAS.find(t => t.mes === m && t.tipo === "lab");
+  assert.ok(diaAgendado.get(`${laboratorios[m - 2].id}-evid`) < diaAgendado.get(primeira.id), `M${m} abriu antes de concluir o laboratório anterior`);
+}
+assert.ok(!TAREFAS.some(t => t.baseId === "lab-01-a1"), "atividade do laboratório substituído reaproveitou o ID antigo");
+for (const [id, mes] of [["pt-dotnet-ai", 1], ["alura-testes-api-net", 2], ["branas-ia-09", 3], ["alura-deepeval", 4], ["alura-mcp", 6], ["alura-scikit-learn", 8], ["alura-pytorch", 31]]) {
+  assert.ok(TAREFAS.some(t => t.baseId === id && t.mes === mes), `${id} fora da etapa M${mes}`);
+}
 // Todo assunto técnico com prática tem teoria obrigatória vinda de curso ou leitura? Hermes não pode ficar sem
 assert.ok(assuntos.find(a => a.id === "m29-hermes").leituras.some(l => l.curso), "Hermes sem teoria");
 // Nenhuma leitura da fila repete um artigo que já está no assunto
