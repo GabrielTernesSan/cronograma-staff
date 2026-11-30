@@ -2,28 +2,24 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useApp } from "@/lib/app-context";
 import { laboratorios } from "@/lib/data/blocos";
-import { agrupar, assuntoById, feita, idsDaTarefa, idsParaMarcar, metaMes, minutosRestantes, minutosTotais, MODULOS_NA_FILA, proximaSessao, sessoesFeitas, tarefaDeVideoCurso, planoAte, previsaoCursos, previsaoMes, TAREFAS, tarefaById, type Tarefa, type TipoTarefa } from "@/lib/data/agenda";
-import { diaDeEstudo, diasDaSemana, DESTINOS, DESTINOS_NOTA, INICIO, inicioMes, materiais, MERCADO_DADOS, MERCADO_FONTES, MERCADO_LEITURA, META_SEMANA, periodo, PILARES, RITMO_NOTA, ROTA, SEMANA, trimestres } from "@/lib/data/cronograma";
+import { agrupar, assuntoById, feita, idsDaTarefa, idsParaMarcar, metaMes, minutosRestantes, minutosTotais, MODULOS_NA_FILA, proximaSessao, proximaTarefa, sessoesFeitas, tarefaDeVideoCurso, planoAte, previsaoCursos, previsaoMes, TAREFAS, tarefaById, type Tarefa, type TipoTarefa } from "@/lib/data/agenda";
+import { diaDeEstudo, diasDaSemana, DESTINOS, DESTINOS_NOTA, emReserva, fimReservaDaData, FIM_RESERVA, INICIO, inicioAnoDoCiclo, inicioMes, materiais, MERCADO_DADOS, MERCADO_FONTES, MERCADO_LEITURA, META_SEMANA, periodo, PILARES, RITMO_NOTA, ROTA, SEMANA, trimestres } from "@/lib/data/cronograma";
 import { cursoDe, fonteCurtaDe, urlDe } from "@/lib/data/cursos";
-import { assuntos, assuntosDoMes, ehVideoCurso, horasPratica, horasTeoria, minLeitura, obrigatorias, opcionais } from "@/lib/data/trilha";
+import { assuntos, assuntosDoMes, ehVideoCurso, horasTeoria, minLeitura, obrigatorias, opcionais } from "@/lib/data/trilha";
 import { diasEntre, fmtDia, fmtDiaSemana, fmtMesAno, hojeIso, paraData, paraIso } from "@/lib/datas";
-import { addDias, DIA, dataDoDia, diaId, fase, horasDia, mesDoPlano, parteFeita, parteId, segunda } from "@/lib/grade";
+import { addDias, DIA, dataDoDia, diaId, horasDia, mesDoPlano, parteFeita, parteId, segunda } from "@/lib/grade";
 import { useHoje, type DiaHoje } from "@/lib/useHoje";
 import { atrasados, montarResgate, totalItens, type DiaAtrasado, type Resgate } from "@/lib/atrasos";
 import { doAssunto, fmtIntervalo, isoDia, NOTAS, novoCard, pendentes, previa, sequencia } from "@/lib/revisao";
-import { ALL_ACTIVITY_IDS, ALL_ASSUNTO_IDS, ALL_CURSO_IDS, ALL_EVIDENCE_IDS, ALL_MARCO_IDS, assuntoDone, assuntoIds, countDone, countValues, labComplete, labsComplete, pct, progressoCursos } from "@/lib/stats";
+import { ALL_ACTIVITY_IDS, ALL_CURSO_IDS, ALL_EVIDENCE_IDS, ALL_MARCO_IDS, assuntoDone, assuntoIds, countDone, countValues, labComplete, labsComplete, pct, progressoCursos } from "@/lib/stats";
 import type { Assunto, Leitura, Pilar } from "@/lib/types";
 
 const title = (p: Pilar) => PILARES[p].titulo;
 const DOT: Record<Pilar, string> = { arquitetura: "bg-accent", ia: "bg-measure", cloud: "bg-ok", ingles: "bg-decisao", carreira: "bg-warn" };
-const ANOS = [
-  { n: 1, nome: "Base sênior com IA", meses: periodo(1, 12) },
-  { n: 2, nome: "Contrato remoto internacional", meses: periodo(13, 24) },
-  { n: 3, nome: "Mudança com visto", meses: periodo(25, 36) },
-];
+const ANOS = [1, 2, 3].map(n => ({ n, nome: `Ano ${n} · 48 semanas de estudo`, meses: periodo((n - 1) * 12 + 1, n * 12) }));
 type Sel = { kind: "assunto"; id: string } | { kind: "mes"; mes: number } | { kind: "tri"; id: string } | { kind: "revisao" } | { kind: "atrasos" } | null;
 
-const ABAS = [{ id: "hoje", t: "Hoje" }, { id: "semana", t: "Semana" }, { id: "trilha", t: "Trilha" }, { id: "cursos", t: "Cursos" }, { id: "mercado", t: "Mercado" }] as const;
+const ABAS = [{ id: "hoje", t: "Hoje" }, { id: "semana", t: "Semana" }, { id: "trilha", t: "Trilha" }, { id: "cursos", t: "Cursos" }] as const;
 type Aba = (typeof ABAS)[number]["id"];
 // Data do navegador só depois de montar (o HTML estático não sabe que dia é).
 const useAgora = () => { const [d, setD] = useState<Date | null>(null); useEffect(() => setD(new Date()), []); return d; };
@@ -37,7 +33,7 @@ export function Roadmap() {
   return <div className="min-h-screen pb-24">
     <header className="no-print sticky top-0 z-40 border-b border-line bg-bg/85 backdrop-blur">
       <div className="mx-auto flex h-14 max-w-[1180px] items-center gap-2 px-4 sm:gap-4 sm:px-6">
-        <span className="hidden font-display text-[15px] font-bold tracking-tight sm:inline">Senior Abroad</span>
+        <span className="hidden font-display text-[15px] font-bold tracking-tight sm:inline">Trilha .NET e IA</span>
         <nav aria-label="Seções" className="flex min-w-0 gap-1 overflow-x-auto">{ABAS.map(x => <button key={x.id} type="button" onClick={() => setAba(x.id)} aria-current={aba === x.id ? "page" : undefined} className={`shrink-0 rounded-lg px-3 py-1.5 text-[14px] font-medium transition ${aba === x.id ? "bg-surface text-text shadow-sm ring-1 ring-line" : "text-muted hover:text-text"}`}>{x.t}</button>)}</nav>
         <div className="ml-auto flex shrink-0 items-center gap-2"><SyncStatus /><Menu /></div>
       </div>
@@ -50,7 +46,6 @@ export function Roadmap() {
       {aba === "semana" && <Semana h={hojeApi} onSelect={setSel} />}
       {aba === "trilha" && <Trilha onSelect={setSel} />}
       {aba === "cursos" && <Cursos h={hojeApi} onSelect={setSel} />}
-      {aba === "mercado" && <Mercado />}
     </main>
     <Drawer sel={sel} h={hojeApi} onClose={() => setSel(null)} onSelect={setSel} />
   </div>;
@@ -120,25 +115,32 @@ function Hoje({ h, onSelect }: { h: HojeApi; onSelect: (s: Sel) => void }) {
   const pctMes = pct(minutosFeitos(doMes, a.done, a.valores), minutosTotal(doMes));
   const concluido = !!hoje && !!seg && hoje.partes.every(p => parteFeita(seg, hoje.dia, p.indice, a.done));
   const rotulo = hoje ? "Hoje" : antesDoInicio ? "O plano começa em" : "Dia livre · próximo estudo";
+  const proximoItem = TAREFAS.find(t => !feita(t, a.done, a.valores));
+  const podeAdiantar = concluido && !!proximaTarefa(a.done, a.valores, h.naLista, data);
+  const fimReserva = fimReservaDaData(data);
+  const aguardandoAno = proximoItem && fimReserva && data < inicioAnoDoCiclo(proximoItem.mes);
+  const retomada = fimReserva ? `Reserva até ${fmtDia(fimReserva)}` : data > FIM_RESERVA ? "Retomada após a reserva" : "Próximo item";
   return <section aria-labelledby="hoje-h" className="card p-5 sm:p-6">
     <div className="flex flex-wrap items-start justify-between gap-4">
       <div className="min-w-0">
         <p className="label">{rotulo}</p>
         <h1 id="hoje-h" className="mt-1 text-[28px] font-bold leading-tight tracking-tight">{fmtDiaLongo(dia?.data ?? data)}</h1>
+        <p className="mt-3 text-sm font-medium text-text">{aguardandoAno ? `Reserva · próximo ano começa em ${fmtDia(inicioAnoDoCiclo(proximoItem.mes))}` : proximoItem ? `${retomada} · ciclo ${proximoItem.mes}` : "Trilha concluída"}</p>
+        {proximoItem && !aguardandoAno && <p className="mt-1 max-w-prose text-sm text-muted">{proximoItem.titulo ?? proximoItem.texto}</p>}
         {dia && <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-muted"><span className="font-mono">{fmtH(dia.dia.horas)}</span>{dia.dia.pilares.map(p => <span key={p} className="flex items-center gap-1.5"><span className={`inline-block size-2 rounded-full ${DOT[p]}`} />{title(p)}</span>)}</p>}
       </div>
       {mes && <button type="button" onClick={() => onSelect({ kind: "mes", mes })} className="w-full rounded-xl border border-line bg-bg px-4 py-3 text-left transition hover:border-accent sm:w-64">
-        <span className="flex items-baseline justify-between gap-2"><span className="text-[13.5px] font-semibold">Mês {mes}</span><span className="font-mono text-[12.5px] text-muted">{pctMes}%</span></span>
+        <span className="flex items-baseline justify-between gap-2"><span className="text-[13.5px] font-semibold">Ciclo {mes}</span><span className="font-mono text-[12.5px] text-muted">{pctMes}%</span></span>
         <span className="mt-0.5 block truncate text-[12.5px] text-muted">{laboratorios[mes - 1].titulo}</span>
         <Bar n={pctMes} total={100} />
         <span className={`mt-2 block text-[12.5px] ${previsao && atraso > 0 ? "text-warn" : "text-ok"}`}>{previsao ? `Fecha por volta de ${fmtDia(previsao)} · ${atraso > 0 ? `${atraso} dias após a meta (${fmtDia(metaMes(mes))})` : "dentro da meta"}` : "Mês concluído"}</span>
       </button>}
     </div>
     {!hoje && proximo && <p className="mt-4 rounded-lg bg-surface2 px-4 py-2.5 text-[14px] text-muted">{antesDoInicio ? `Segunda e terça são livres; o primeiro estudo é ${fmtDiaSemana(proximo.data)}.` : `Hoje é dia livre. Abaixo, a prévia de ${fmtDiaSemana(proximo.data)}.`}</p>}
-    {dia && seg && <PartesDoDia dia={dia} seg={seg} ativo={!!hoje} onSelect={onSelect} />}
+    {dia && seg && proximoItem && !aguardandoAno && <PartesDoDia dia={dia} seg={seg} ativo={!!hoje} onSelect={onSelect} />}
     {extra.length > 0 && <div className="mt-4 rounded-xl border border-line"><p className="label border-b border-line-soft px-4 py-2.5">{hoje ? "Adiantadas" : "Adiantadas hoje (dia livre)"}</p><ul className="divide-y divide-line-soft">{agrupar(extra).map(g => <TarefaItem key={g[0].id} g={g} onSelect={onSelect} />)}</ul></div>}
-    {concluido && <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-ok/10 px-4 py-3"><p className="font-semibold text-ok" role="status">✓ Dia concluído</p><Btn onClick={adiantar}>adiantar a próxima tarefa</Btn></div>}
-    <p className="mt-4 text-[12.5px] text-muted">Dia perdido não vira atraso: o próximo dia de estudo começa da tarefa que ainda não foi feita.</p>
+    {concluido && proximoItem && <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-ok/10 px-4 py-3"><p className="font-semibold text-ok" role="status">✓ Dia concluído</p>{podeAdiantar && <Btn onClick={adiantar}>adiantar a próxima tarefa</Btn>}</div>}
+    {proximoItem && <p className="mt-4 text-[12.5px] text-muted">Se perder um dia, o próximo estudo retoma a primeira tarefa pendente.</p>}
   </section>;
 }
 
@@ -201,7 +203,7 @@ function ofensiva(hoje: Date, done: Set<string>) {
   return n;
 }
 function recorde(done: Set<string>) {
-  const semanas = [...new Set([...done].filter(id => id.startsWith("sem-")).map(id => id.slice(4, 14)))]
+  const semanas = [...new Set([...done].filter(id => id.startsWith("plano12-sem-")).map(id => id.slice(12, 22)))]
     .map(x => { const [y, m, d] = x.split("-").map(Number); return new Date(y, m - 1, d); })
     .filter(s => horasSemana(s, done) >= META_SEMANA).sort((a, b) => a.getTime() - b.getTime());
   let best = 0, run = 0; semanas.forEach((s, i) => { run = i > 0 && Math.round((s.getTime() - semanas[i - 1].getTime()) / DIA) === 7 ? run + 1 : 1; best = Math.max(best, run); });
@@ -215,7 +217,7 @@ function horasMes(ano: number, mes: number, done: Set<string>) {
 }
 function Plano({ data, pilares, onSelect }: { data: Date; pilares: Pilar[]; onSelect: (s: Sel) => void }) {
   const a = useApp(); const m = mesDoPlano(data);
-  if (!m) return <span className="mt-1 block font-mono text-[11px] text-muted">{paraIso(data) < INICIO ? `o plano começa em ${fmtDiaSemana(INICIO)}` : "fora do plano"}</span>;
+  if (!m) return <span className="mt-1 block font-mono text-[11px] text-muted">{paraIso(data) < INICIO ? `o plano começa em ${fmtDiaSemana(INICIO)}` : emReserva(paraIso(data)) ? "semana de reserva" : "fora do calendário inicial"}</span>;
   const completo = (x: Assunto) => assuntoDone(x, a.done) === assuntoIds(x).length;
   // Pilar sem assunto no mês: continua o mais antigo pendente ou adianta o próximo, para o horário do dia nunca ficar vazio.
   const xs = pilares.flatMap(p => {
@@ -226,7 +228,7 @@ function Plano({ data, pilares, onSelect }: { data: Date; pilares: Pilar[]; onSe
   });
   const prox = xs.find(({ x }) => !completo(x))?.x;
   return <span className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-1 font-mono text-[11px]">
-    <span className="text-muted">M{String(m).padStart(2, "0")} · {fase(data)}:</span>
+    <span className="text-muted">Ciclo previsto M{String(m).padStart(2, "0")}:</span>
     {xs.length ? xs.map(({ x, tag }) => { const ok = completo(x); return <button key={x.id} type="button" onClick={e => { e.preventDefault(); onSelect({ kind: "assunto", id: x.id }); }} className={`hover:underline ${ok ? "text-muted line-through" : x === prox ? "font-bold text-accent" : "text-text"}`}>{tag && <span className="font-normal text-muted">{tag}: </span>}{x.titulo}</button>; })
       : <span className="text-muted">sem assunto deste pilar no mês; revisar ou adiantar o</span>}
     {(pilares.includes("arquitetura") || !xs.length) && <button type="button" onClick={e => { e.preventDefault(); onSelect({ kind: "mes", mes: m }); }} className="text-measure hover:underline">laboratório M{String(m).padStart(2, "0")}</button>}
@@ -349,7 +351,7 @@ function AtrasosHoje({ hoje, onSelect }: { hoje: Date; onSelect: (s: Sel) => voi
 }
 
 // O material de cada dia resgatado é montado uma vez e guardado, para não mudar enquanto você marca.
-const RESGATE_KEY = "cronograma-staff:resgate:v1";
+const RESGATE_KEY = "cronograma-staff:resgate:plano12";
 const lerResgate = (): Resgate => { try { const v = JSON.parse(localStorage.getItem(RESGATE_KEY) ?? "{}"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch { return {}; } };
 function AtrasosPanel({ h, onSelect }: { h: HojeApi; onSelect: (s: Sel) => void }) {
   const a = useApp(); const [hoje] = useState(() => new Date()); const x = atrasados(hoje, a.done, a.valores);
@@ -400,26 +402,26 @@ function AtrasosPanel({ h, onSelect }: { h: HojeApi; onSelect: (s: Sel) => void 
 function Trilha({ onSelect }: { onSelect: (s: Sel) => void }) {
   const app = useApp(); const agora = useAgora(); const { done, valores, filters } = app;
   const flip = (p: Pilar) => app.setFilters(f => ({ ...f, pillars: f.pillars.includes(p) ? f.pillars.filter(x => x !== p) : [...f.pillars, p] }));
-  const activities = countDone(ALL_ACTIVITY_IDS, done), evidence = countValues(ALL_EVIDENCE_IDS, valores), topicItems = countDone(ALL_ASSUNTO_IDS, done);
+  const activities = countDone(ALL_ACTIVITY_IDS, done), evidence = countValues(ALL_EVIDENCE_IDS, valores);
   const topicsDone = assuntos.filter(x => assuntoDone(x, done) === assuntoIds(x).length).length;
-  const total = ALL_ACTIVITY_IDS.length + ALL_EVIDENCE_IDS.length + ALL_ASSUNTO_IDS.length;
+  const total = ALL_ACTIVITY_IDS.length + ALL_EVIDENCE_IDS.length;
   const mesAtual = agora ? mesDoPlano(agora) : null;
-  const stats: [string, string][] = [["progresso", `${app.loaded ? pct(activities + evidence + topicItems, total) : 0}%`], ["assuntos", `${topicsDone}/${assuntos.length}`], ["módulos de curso", `${countDone(ALL_CURSO_IDS, done)}/${ALL_CURSO_IDS.length}`], ["laboratórios", `${labsComplete(done, valores)}/${laboratorios.length}`], ["marcos", `${countDone(ALL_MARCO_IDS, done)}/${ALL_MARCO_IDS.length}`]];
+  const stats: [string, string][] = [["entregas e evidências", `${app.loaded ? pct(activities + evidence, total) : 0}%`], ["assuntos", `${topicsDone}/${assuntos.length}`], ["estudo dirigido", `${countDone(ALL_CURSO_IDS, done)}/${ALL_CURSO_IDS.length}`], ["laboratórios", `${labsComplete(done, valores)}/${laboratorios.length}`], ["marcos", `${countDone(ALL_MARCO_IDS, done)}/${ALL_MARCO_IDS.length}`]];
   return <section aria-labelledby="trilha-h">
     <div className="card p-5 sm:p-6">
-      <p className="label">36 meses do plano · {fmtMesAno(INICIO)} → {fmtMesAno(metaMes(36))} · 8h por semana</p>
+      <p className="label">36 ciclos · 144 semanas · {fmtMesAno(INICIO)} → {fmtMesAno(metaMes(36))} · 8h por semana</p>
       <h1 id="trilha-h" className="mt-1 max-w-[30ch] text-[26px] font-bold leading-tight tracking-tight">.NET, Arquitetura e Engenharia de IA</h1>
-      <p className="mt-2 max-w-[75ch] text-[14.5px] leading-relaxed text-muted">Sênior de .NET e Azure que constrói e opera sistemas com IA em produção. A saída do Brasil vem em dois passos: um contrato remoto internacional e, depois, a mudança com visto patrocinado.</p>
+      <p className="mt-2 max-w-[75ch] text-[14.5px] leading-relaxed text-muted">Construa e opere uma central de suporte em ASP.NET Core com evidências e avaliações reproduzíveis. As quatro semanas restantes do ano são reserva.</p>
       <ol className="mt-4 flex flex-wrap gap-2">{ROTA.map(r => <li key={r.codigo} className="rounded-lg bg-surface2 px-3 py-2"><span className="block font-display text-[15px] font-bold">{r.codigo}</span><span className="text-[12px] text-muted">{r.quando} · {r.texto}</span></li>)}</ol>
       <dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-5">{stats.map(([l, v]) => <div key={l} className="rounded-lg border border-line-soft px-3 py-2"><dt className="text-[12px] text-muted">{l}</dt><dd className="font-mono text-[18px] font-bold">{v}</dd></div>)}</dl>
       {app.legacy && <p className="mt-4 rounded-lg bg-warn/10 px-4 py-2 text-[13.5px] text-muted">O progresso do cronograma anterior está preservado no exportável como histórico ({app.legacy.done.length} marcações). Ele não conta como avanço novo.</p>}
     </div>
     <div className="no-print mt-6 flex flex-wrap items-center gap-2">
       <Btn active={filters.onlyPending} onClick={() => app.setFilters(f => ({ ...f, onlyPending: !f.onlyPending }))}>só pendentes</Btn>
-      {(Object.keys(PILARES) as Pilar[]).map(p => <Btn key={p} active={filters.pillars.includes(p)} onClick={() => flip(p)}><span className={`mr-1.5 inline-block size-2 rounded-full ${DOT[p]}`} />{title(p)}</Btn>)}
+      {(["arquitetura", "ia", "cloud"] as Pilar[]).map(p => <Btn key={p} active={filters.pillars.includes(p)} onClick={() => flip(p)}><span className={`mr-1.5 inline-block size-2 rounded-full ${DOT[p]}`} />{title(p)}</Btn>)}
     </div>
     {ANOS.map(ano => <div key={ano.n} className="mt-10">
-      <div className="flex flex-wrap items-baseline gap-x-3"><h2 className="text-xl font-bold">Ano {ano.n} · {ano.nome}</h2><span className="text-[13px] text-muted">{ano.meses}</span></div>
+      <div className="flex flex-wrap items-baseline gap-x-3"><h2 className="text-xl font-bold">{ano.nome}</h2><span className="text-[13px] text-muted">{ano.meses}</span></div>
       {trimestres.filter(t => Math.ceil(t.meses[0] / 12) === ano.n).map(t => { const nm = countDone(t.marcos.map(m => m.id), done); return <div key={t.id} className="mt-5">
         <button type="button" onClick={() => onSelect({ kind: "tri", id: t.id })} className="flex flex-wrap items-baseline gap-x-2 text-left hover:text-accent">
           <span className="font-mono text-[12.5px] font-bold">{t.rotulo}</span><span className="text-[14px] font-semibold">{t.tema}</span>{t.marco && <span className="text-[13px] text-measure">· {t.marco}</span>}<span className="text-[12.5px] text-muted">· marcos {nm}/{t.marcos.length}</span>
@@ -477,13 +479,14 @@ function AssuntoPanel({ id, onSelect }: { id: string; onSelect: (s: Sel) => void
     <h2 className="mt-2 text-2xl font-bold">{x.titulo}</h2>
     <p className="mt-2 text-[16px] leading-relaxed text-muted">{x.resumo}</p>
     <Bar n={n} total={ids.length} /><p className="mt-1 font-mono text-[11px] text-muted">{n}/{ids.length} itens</p>
-    <div className="mt-6 rounded-xl border border-line bg-surface px-4 py-3 text-[14.5px]"><p><strong>Ordem:</strong> primeiro a teoria (~{horasTeoria(x)}h), depois a prática (~{horasPratica(x)}h). {obrigatorias(x).length ? `A prática libera quando ${({ Cursos: "os cursos do assunto estiverem marcados", Leituras: "as leituras do assunto estiverem marcadas", "Cursos e leituras": "os cursos e as leituras do assunto estiverem marcados" } as const)[rotuloTeoria(x)]}.` : "Este assunto não tem curso: a prática já está liberada."}</p></div><h3 className="mt-7 text-lg font-bold">Passo 1 · Teoria <span className="font-mono text-[12px] font-normal text-muted">~{horasTeoria(x)}h</span></h3><h3 className="label mt-3 mb-1">O que o assunto cobre</h3><ul className="list-disc pl-5 text-[14.5px] text-muted">{x.subtopicos.map(s => <li key={s.id}>{s.texto}</li>)}</ul>
+    <div className="mt-6 rounded-xl border border-line bg-surface px-4 py-3 text-[14.5px]"><p>Em cada semana, estude a fonte da entrega e aplique o que aprendeu no laboratório.</p></div>
+    <h3 className="mt-7 text-lg font-bold">Entregas das quatro semanas</h3><ul className="list-disc pl-5 text-[14.5px] text-muted">{x.subtopicos.map(s => <li key={s.id}>{s.texto}</li>)}</ul>
+    <h3 className="mt-7 text-lg font-bold">Estudo dirigido <span className="font-mono text-[12px] font-normal text-muted">~{horasTeoria(x)}h</span></h3>
     {obrigatorias(x).length > 0 && <><h3 className="label mt-7 mb-1">{rotuloTeoria(x)}</h3><Leituras ls={obrigatorias(x)} /></>}
     {opcionais(x).length > 0 && <><h3 className="label mt-7 mb-1">Aprofundamento <span className="normal-case tracking-normal text-muted">(opcional, fora da fila)</span></h3><Leituras ls={opcionais(x)} /></>}
     <h3 className="label mt-7 mb-1">Anotações <span className="normal-case tracking-normal text-muted">(opcional)</span></h3>
     <textarea className="nota w-full" rows={4} value={a.valorDe(nota)} placeholder="o que vale guardar deste assunto" onChange={e => a.setValor(nota, e.target.value)} />
     <h3 className="label mt-7 mb-1">Perguntas de revisão</h3><CardsAssunto assunto={x.id} />
-    <h3 className="mt-8 text-lg font-bold">Passo 2 · Prática <span className="font-mono text-[12px] font-normal text-muted">~{horasPratica(x)}h</span></h3><Check id={x.pratica.id} text={x.pratica.texto} />
     <div className="mt-8 flex flex-wrap justify-between gap-2 border-t border-line pt-4">
       {prev ? <Btn onClick={() => onSelect({ kind: "assunto", id: prev.id })}>← {prev.titulo}</Btn> : <span />}
       <Btn onClick={() => onSelect({ kind: "mes", mes: x.mes })}>laboratório do mês</Btn>
@@ -505,10 +508,12 @@ function Cursos({ h: hojeApi, onSelect }: { h: HojeApi; onSelect: (s: Sel) => vo
   const app = useApp(); const agora = useAgora(); const [verFeitos, setVerFeitos] = useState(false);
   const cursos = useMemo(() => progressoCursos(app.done), [app.done]);
   const restante = cursos.reduce((s, c) => s + c.minutosRestantes, 0), total = cursos.reduce((s, c) => s + c.minutosTotal, 0);
-  const fim = agora ? previsaoCursos(app.done, app.valores, paraIso(agora)) : null;
+  const data = hojeApi.data ?? (agora && paraIso(agora));
+  const fim = data ? previsaoCursos(app.done, app.valores, data, hojeApi.hoje ? hojeApi.naLista : undefined) : null;
+  const avancavel = proximaTarefa(app.done, app.valores, new Set(), data ?? undefined)?.id;
   const horasSemana = SEMANA.reduce((s, d) => s + d.partes.reduce((t, p) => t + (p.fonte === "curso" ? p.horas : 0), 0), 0);
   const h = (min: number) => `${Math.round(min / 6) / 10}h`;
-  const grupos: [string, typeof cursos][] = [["Rodrigo Branas", cursos.filter(c => c.formacao === "ia" || c.formacao === "arq")], ["Alura", cursos.filter(c => c.formacao === "alura")], ["Leituras em português", cursos.filter(c => c.formacao === "leitura")]];
+  const grupos: [string, typeof cursos][] = [["Rodrigo Branas", cursos.filter(c => c.formacao === "ia" || c.formacao === "arq")], ["Alura", cursos.filter(c => c.formacao === "alura")], ["Documentação", cursos.filter(c => c.formacao === "leitura")]];
   // Módulos na ordem da fila, numerados, com as sessões já feitas e a próxima sessão (para adiantar).
   // ok: o id original marcado (o useProgress o completa quando todas as sessões estão feitas); resto: minutos das sessões que faltam.
   const fila = useMemo(() => MODULOS_NA_FILA.map((m, i) => { const s = sessoesFeitas(m.id, app.done, app.valores); return { n: i + 1, m, ...s, ok: app.done.has(m.id), resto: minutosRestantes(m.id, app.done, app.valores), prox: proximaSessao(m.id, app.done, app.valores) }; }), [app.done, app.valores]);
@@ -518,9 +523,9 @@ function Cursos({ h: hojeApi, onSelect }: { h: HojeApi; onSelect: (s: Sel) => vo
   const assuntoPendente = (curso: string) => (fila.find(x => cursoDe(x.m) === curso && !x.ok) ?? fila.find(x => cursoDe(x.m) === curso))?.m.assunto;
   return <section aria-labelledby="cursos-h" className="grid gap-6">
     <div className="card p-5 sm:p-6">
-      <p className="label">Fila própria · {horasSemana}h por semana</p>
+      <p className="label">Estudo dirigido · {horasSemana}h por semana</p>
       <h1 id="cursos-h" className="mt-1 text-[26px] font-bold leading-tight tracking-tight">Cursos</h1>
-      <p className="mt-2 max-w-[75ch] text-[14.5px] leading-relaxed text-muted">Os módulos do Branas, os cursos da Alura e as leituras técnicas selecionadas são a teoria dos assuntos técnicos. Eles andam toda semana na ordem abaixo, sem esperar o mês do assunto. Os outros artigos de cada assunto ficam como aprofundamento opcional. Nos cursos da Alura, a duração é 40% da carga anunciada (a carga inclui exercícios) até ser conferida na plataforma.</p>
+      <p className="mt-2 max-w-[75ch] text-[14.5px] leading-relaxed text-muted">Escolha os trechos da fonte indicados para a pergunta e entrega de cada semana. As sessões de 90 minutos são uma referência de estudo, não a duração integral dos cursos.</p>
       <dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
         <div className="rounded-lg border border-line-soft px-3 py-2"><dt className="text-[12px] text-muted">feito</dt><dd className="font-mono text-[18px] font-bold">{pct(total - restante, total)}%</dd></div>
         <div className="rounded-lg border border-line-soft px-3 py-2"><dt className="text-[12px] text-muted">faltam</dt><dd className="font-mono text-[18px] font-bold">{h(restante)} de {h(total)}</dd></div>
@@ -530,7 +535,7 @@ function Cursos({ h: hojeApi, onSelect }: { h: HojeApi; onSelect: (s: Sel) => vo
     <section aria-labelledby="fila-h">
       <div className="flex flex-wrap items-baseline justify-between gap-2"><h2 id="fila-h" className="text-xl font-bold">Fila de cursos</h2>
         {feitos > 0 && <Btn active={verFeitos} onClick={() => setVerFeitos(v => !v)}>{verFeitos ? "esconder" : "mostrar"} os {feitos} feitos</Btn>}</div>
-      <p className="mt-1 max-w-[75ch] text-[13.5px] text-muted">A ordem em que o painel Hoje puxa os cursos (se um item não cabe no horário do dia, o Hoje adianta o seguinte e volta nele depois). Tem tempo sobrando? <strong className="font-semibold text-text">adiantar</strong> põe a próxima sessão do item no painel Hoje, em "Adiantadas", mesmo em dia livre e fora da ordem. Fez fora do app? Marque a caixa: o item inteiro (com as sessões) fica feito.</p>
+      <p className="mt-1 max-w-[75ch] text-[13.5px] text-muted">As fontes aparecem na ordem das entregas. Quando uma sessão de estudo for o próximo item da trilha, você pode adiantá-la no painel Hoje. Se já estudou a fonte por fora, pode marcar o bloco completo.</p>
       {visiveis.length === 0 ? <p className="card mt-3 px-4 py-3 text-[14px] text-ok">✓ Todos os cursos da fila estão feitos.</p>
       : <ol className="card mt-3 divide-y divide-line-soft">{visiveis.map(({ n, m, feitas, total, ok, prox }) => { const atual = m.id === proximo?.m.id, noHoje = !!prox && hojeApi.naLista.has(prox.id); return <li key={m.id} className={`flex items-start gap-3 px-4 py-2.5 ${atual ? "bg-accent/5" : ""}`}>
         <span className="mt-0.5 w-6 shrink-0 text-right font-mono text-[11.5px] text-muted">{n}</span>
@@ -538,7 +543,7 @@ function Cursos({ h: hojeApi, onSelect }: { h: HojeApi; onSelect: (s: Sel) => vo
         <div className="min-w-0 flex-1">{atual && <span className="label mr-2 text-accent">próximo</span>}<a href={urlDe(m)} target="_blank" rel="noreferrer" className={`text-[14px] font-medium hover:text-accent hover:underline ${ok ? "text-muted line-through" : ""}`}>{m.titulo}</a>
           <p className="font-mono text-[11px] text-muted">{fonteCurtaDe(m)} · ~{h(minutosTotais(m.id))}{!ok && feitas > 0 ? ` · ${feitas}/${total} sessões` : ""}</p></div>
         <span className="flex shrink-0 flex-wrap justify-end gap-1.5">
-          {!ok && prox && hojeApi.data && (noHoje ? <span className="self-center px-1 text-[12px] text-ok">no Hoje</span> : <Btn onClick={() => hojeApi.adiantarTarefa(prox.id)}>adiantar</Btn>)}
+          {!ok && prox && hojeApi.data && (noHoje ? <span className="self-center px-1 text-[12px] text-ok">no Hoje</span> : prox.id === avancavel && <Btn onClick={() => hojeApi.adiantarTarefa(prox.id)}>adiantar</Btn>)}
           <Btn onClick={() => onSelect({ kind: "assunto", id: m.assunto })}>assunto</Btn>
         </span>
       </li>; })}</ol>}
@@ -570,7 +575,7 @@ function MesPanel({ mes, h, onSelect }: { mes: number; h: HojeApi; onSelect: (s:
     <p className="mt-4"><strong>Problema real: </strong>{l.problema}</p>
     <p className="mt-2 text-muted"><strong className="text-text">Objetivo: </strong>{l.objetivo}</p>
     <p className="mt-3 font-mono text-[11px] leading-relaxed text-muted">Meta do calendário: {fmtDia(inicioMes(mes))} → {fmtDia(metaMes(mes))} · previsão no ritmo atual: {previsao ? fmtDia(previsao) : "concluído"}</p>
-    <div className="mt-6 rounded-xl border border-line bg-surface px-4 py-3 text-[14.5px]"><p><strong>Teoria:</strong> os cursos e as leituras dos assuntos abaixo (andam na fila de cursos, sem esperar o mês; os outros artigos são aprofundamento opcional) (~{assuntosDoMes(mes).reduce((t, x) => t + horasTeoria(x), 0)}h).</p><p className="mt-1"><strong>Prática:</strong> a prática de cada assunto e as atividades do laboratório (~{assuntosDoMes(mes).reduce((t, x) => t + horasPratica(x), 0)}h).</p></div><h3 className="label mt-7 mb-2">Assuntos deste mês</h3>
+    <div className="mt-6 rounded-xl border border-line bg-surface px-4 py-3 text-[14.5px]"><p>Em cada semana: 1h30 de estudo, 4h de construção, 1h30 de validação e 1h de revisão. A quarta semana consolida a entrega.</p></div><h3 className="label mt-7 mb-2">Assuntos deste ciclo</h3>
     <div className="flex flex-col gap-2">{assuntosDoMes(mes).map(x => <button key={x.id} type="button" onClick={() => onSelect({ kind: "assunto", id: x.id })} className="flex items-center justify-between gap-3 rounded-lg border border-line bg-surface px-3 py-2 text-left hover:border-accent"><span className="flex items-center gap-2"><span className={`inline-block size-2 rounded-full ${DOT[x.pilar]}`} />{x.titulo}</span><span className="font-mono text-[11px] text-muted">{assuntoDone(x, a.done)}/{assuntoIds(x).length}</span></button>)}</div>
     <div className="mt-7 flex items-center gap-3"><h3 className="label">Atividades do laboratório</h3><button type="button" className="ml-auto rounded-md border border-line px-2 py-1 text-[12px] text-muted hover:border-accent hover:text-accent" onClick={() => a.setMany(ids.flatMap(idsDaTarefa), countDone(ids, a.done) !== ids.length)}>{countDone(ids, a.done) === ids.length ? "desmarcar" : "marcar todas"}</button></div>
     {l.atividades.map(x => <Check key={x.id} id={x.id} text={x.texto} />)}

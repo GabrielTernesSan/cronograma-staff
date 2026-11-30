@@ -1,19 +1,19 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useApp } from "./app-context";
-import { diaDaSemana, montarDia, proximaTarefa, proximoDiaDeEstudo, tarefaById, type Tarefa } from "./data/agenda";
+import { diaDaSemana, montarDia, proximaTarefa, proximoDiaDeEstudo, rotuloDaParte, tarefaById, type Tarefa } from "./data/agenda";
 import { INICIO, type DiaSemana } from "./data/cronograma";
 import { hojeIso } from "./datas";
 
 // O dia é "congelado": as tarefas são escolhidas na primeira abertura do dia e não mudam
 // quando você marca algo. Num dia novo, recomeça da próxima pendente (dia perdido empurra tudo).
-const KEY = "cronograma-staff:hoje:v3";
+const KEY = "cronograma-staff:hoje:plano12";
 type Salvo = { data: string; partes: string[][]; extra: string[] };
 
 const ler = (): Salvo | null => { try { const v = JSON.parse(localStorage.getItem(KEY) ?? "null"); return v && typeof v.data === "string" && Array.isArray(v.partes) && Array.isArray(v.extra) ? v : null; } catch { return null; } };
 const gravar = (s: Salvo) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} };
 // Adiantadas em dia livre (segunda e terça): não há dia montado, então ficam numa lista própria do dia.
-const KEY_LIVRE = "cronograma-staff:adiantadas-livre:v1";
+const KEY_LIVRE = "cronograma-staff:adiantadas-livre:plano12";
 type Livre = { data: string; ids: string[] };
 const lerLivre = (): Livre | null => { try { const v = JSON.parse(localStorage.getItem(KEY_LIVRE) ?? "null"); return v && typeof v.data === "string" && Array.isArray(v.ids) ? v : null; } catch { return null; } };
 const gravarLivre = (s: Livre) => { try { localStorage.setItem(KEY_LIVRE, JSON.stringify(s)); } catch {} };
@@ -25,7 +25,10 @@ export type ParteHoje = { indice: number; texto: string; horas: number; tarefas:
 export type DiaHoje = { data: string; dia: DiaSemana; partes: ParteHoje[] };
 const expandir = (data: string, ids: string[][]): DiaHoje | null => {
   const dia = diaDaSemana(data); if (!dia) return null;
-  return { data, dia, partes: dia.partes.map((p, i) => ({ indice: i, texto: p.texto, horas: p.horas, tarefas: tarefas(ids[i] ?? []) })) };
+  return { data, dia, partes: dia.partes.map((p, i) => {
+    const fila = tarefas(ids[i] ?? []);
+    return { indice: i, texto: rotuloDaParte(p.texto, fila), horas: p.horas, tarefas: fila };
+  }) };
 };
 
 /**
@@ -52,15 +55,15 @@ export function useHoje() {
   }, [app.loaded, app.done, app.valores]);
   const adiantar = useCallback(() => setSalvo(s => {
     if (!s) return s; const usadas = new Set([...s.partes.flat(), ...s.extra]);
-    const prox = proximaTarefa(app.done, app.valores, usadas); if (!prox) return s;
+    const prox = proximaTarefa(app.done, app.valores, usadas, data ?? undefined); if (!prox) return s;
     const novo = { ...s, extra: [...s.extra, prox.id] }; gravar(novo); return novo;
-  }), [app.done, app.valores]);
+  }), [app.done, app.valores, data]);
   /** Adianta uma tarefa escolhida (ex.: a próxima sessão de um curso, pela aba Cursos), em dia de estudo ou livre. */
   const adiantarTarefa = useCallback((id: string) => {
-    if (!tarefaById.has(id)) return;
+    if (proximaTarefa(app.done, app.valores, new Set(), data ?? undefined)?.id !== id) return;
     if (salvo) { if (salvo.partes.flat().includes(id) || salvo.extra.includes(id)) return; const novo = { ...salvo, extra: [...salvo.extra, id] }; gravar(novo); setSalvo(novo); return; }
     if (livre && !livre.ids.includes(id)) { const novo = { ...livre, ids: [...livre.ids, id] }; gravarLivre(novo); setLivre(novo); }
-  }, [salvo, livre]);
+  }, [salvo, livre, app.done, app.valores, data]);
   // Memorizados: quem depende deles (projeção da semana) só recalcula quando a lista muda.
   const hoje = useMemo(() => salvo ? expandir(salvo.data, salvo.partes) : null, [salvo]);
   const proximo = useMemo(() => previa && !hoje ? expandir(previa.data, previa.partes) : null, [previa, hoje]);

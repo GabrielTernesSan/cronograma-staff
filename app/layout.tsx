@@ -28,7 +28,7 @@ const jetbrains = JetBrains_Mono({
 export const metadata: Metadata = {
   title: ".NET, Arquitetura e Engenharia de IA",
   description:
-    "Plano de 36 meses com .NET, arquitetura de software e engenharia de IA, fechar contrato remoto internacional e sair do Brasil com visto. Com progresso e evidências marcáveis.",
+    "Plano de três anos de .NET, arquitetura e engenharia de IA, com projeto de central de suporte, progresso e evidências.",
 };
 
 export const viewport: Viewport = {

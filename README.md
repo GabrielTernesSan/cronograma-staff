@@ -1,34 +1,21 @@
 # .NET, Arquitetura e Engenharia de IA
 
-Roadmap de 36 etapas, com oito horas semanais como referência. O projeto é uma plataforma interna em ASP.NET Core que evolui com um assistente de documentação e operação. C# é a linguagem da aplicação. Python entra nos experimentos de machine learning, treino e avaliação. O plano mantém inglês, carreira internacional e preparação para mudança.
+Trilha de três anos, com 36 ciclos de quatro semanas (144 semanas, 1.152 horas), iniciada em 30/11/2026. Cada ano tem 48 semanas planejadas e quatro semanas de reserva para férias, lacunas ou replanejamento. O projeto condutor é uma central de suporte em ASP.NET Core com dados sintéticos ou públicos.
 
-| Etapa | Entrega |
+| Ciclos | Entrega |
 | --- | --- |
-| M1–M3 | API C# com saída estruturada, arquitetura hexagonal, testes de integração e RAG com PostgreSQL/pgvector. |
-| M4–M6 | Avaliação em CI, autorização antes da recuperação e workflow de leitura com MCP. |
-| M7–M12 | DDD, comparação entre regras, ML clássico e LLM, infraestrutura reproduzível, RAG híbrido e system design. |
-| M13–M24 | Eventos, consistência, observabilidade, SLOs, gateway de modelos, agentes com estado e portfólio técnico. |
-| M25–M36 | Governança, modernização, treino com PyTorch, inferência de modelos abertos e liderança técnica. |
+| M1–M3 | API modular com autorização básica, baselines e contrato de LLM. |
+| M4–M6 | RAG com fontes, avaliação e autorização por documento. |
+| M7–M9 | Ingestão resiliente, observabilidade e comparação entre workflow e agente. |
+| M10–M12 | Treino e inferência, decisão sobre distribuição e portfólio reproduzível. |
+| M13–M24 | Arquitetura, operação, segurança, dados, avaliação avançada e segundo integrador. |
+| M25–M36 | Evolução de plataforma, governança, modelos, resiliência, liderança e projeto final. |
 
-## Cursos na trilha
+Cada semana reserva 90 minutos para estudo dirigido, quatro horas para construir, 90 minutos para validar e uma hora para revisar. Use recuperação ativa em 1, 7 e 21 dias. A quarta semana consolida README, teste ou avaliação reproduzível e ADR quando houver decisão. Registre pergunta, entrega, resultado, erro e próxima decisão. Se perder uma semana, retome a entrega pendente.
 
-A aba **Cursos** mostra a fila. A tabela indica em que etapa cada conteúdo vira prática. O catálogo público da Formação IA agrupa os temas em 12 módulos. O histórico do projeto registra os primeiros módulos já feitos na plataforma, cuja numeração pode ser diferente. A fila usa a revisão por assunto para reaproveitar esse estudo.
+Branas orienta decisões de arquitetura e IA; Alura ajuda a exercitar lacunas por etapa; documentação oficial apoia a implementação em C#. A aba **Cursos** apresenta fontes por semana. Os 90 minutos são o tempo reservado para estudar os trechos relevantes ao exercício.
 
-| Formação | Aplicação no roteiro |
-| --- | --- |
-| [Branas · Arquitetura de Software](https://www.branas.io/formacoes/arquitetura-de-software) | Testes, Test Patterns, hexagonal e Clean Architecture no M2. SOLID e DDD no M7. Infraestrutura em Docker, CI, Terraform e AWS nos M2, M4, M9 e M17. APIs no M2, microservices conforme retries, eventos e consistência entram no M11–M13. Design Patterns no M24–M25, frontend no M26 e refactoring no M28. |
-| [Branas · Inteligência Artificial](https://branas.io/formacoes/inteligencia-artificial) | LLMs no M1 e RAG no M3. Harness, Rules e Spec-Driven para trabalhar no repositório no M4. Context, Skills, MCP e construção de agentes no M6. Second Brain no M25. OpenClaw e Hermes nos M27 e M29 para comparar autonomia e operação com o workflow .NET. |
-| Alura · Qualidade e IA | [Testes de integração em APIs .NET](https://www.alura.com.br/curso-online-testes-dotnet-aplicando-testes-integracao-apis) no M2, [avaliação no CI com DeepEval](https://www.alura.com.br/curso-online-gitactions-mlflow-deepeval) no M4 e [MCP](https://www.alura.com.br/curso-online-model-context-protocol) no M6. Os exemplos de avaliação em Python informam os critérios aplicados à API .NET. |
-| Alura · ML e recuperação | [Scikit-learn](https://www.alura.com.br/curso-online-python-scikit-learn-regressao-classificacao-clustering) no M8 para a baseline, [RAG avançado](https://www.alura.com.br/curso-online-langchain-rag-avancado) no M22 e [PyTorch](https://www.alura.com.br/curso-online-treinando-rede-neural-pytorch) no M31 para praticar treino e validação. |
-| Alura · Operação | [Terraform](https://www.alura.com.br/curso-online-terraform-provisionando-infraestrutura-na-nuvem) e [OpenTelemetry/Grafana](https://www.alura.com.br/curso-online-observabilidade-e-monitoramento-em-ambientes-distribuidos) no M9, [Langfuse](https://www.alura.com.br/curso-online-langfuse-observabilidade-llms) no M13. Transponha os conceitos de Terraform do exemplo AWS para o ambiente Azure da PoC. |
-
-Para a prática em C#, use as referências de [Microsoft.Extensions.AI](https://learn.microsoft.com/en-us/dotnet/core/extensions/artificial-intelligence), [avaliação de modelos](https://learn.microsoft.com/en-us/dotnet/ai/evaluation/libraries) e [Agent Framework](https://learn.microsoft.com/en-us/agent-framework/overview/). A duração de cada curso Alura na agenda é uma estimativa para as aulas. A carga divulgada no catálogo inclui outros tipos de atividade.
-
-## Agenda e progresso
-
-O painel **Hoje** monta as tarefas da grade de quarta a domingo. A lista fica fixa durante o dia e a prática aparece depois da teoria do mesmo assunto. Cursos têm janelas próprias e podem avançar antes do mês em que serão aplicados. No primeiro ano, os laboratórios seguem a ordem de evolução da PoC. Em desenvolvimento, `?hoje=2026-11-11` simula a data.
-
-Os dados do plano ficam em `lib/data`. O progresso é salvo em `cronograma-staff:v5:local`, com exportação e importação JSON. Os assuntos e cursos reaproveitados mantêm seus IDs. Os laboratórios reescritos têm IDs próprios e as marcações anteriores continuam no backup. Com token, o app sincroniza marcações, evidências e cartões de revisão com o Neon.
+O painel **Hoje** usa a fila sequencial de estudo e entregas. As tarefas ficam fixas durante o dia. Em desenvolvimento, `?hoje=2026-12-02` simula a data. O progresso fica em `cronograma-staff:v5:local`, com importação e exportação JSON; os IDs novos não sobrescrevem os dados antigos, que continuam no exportável. Evidências e cartões de revisão também são preservados e sincronizados com Neon quando houver token.
 
 ## Rodar localmente
 

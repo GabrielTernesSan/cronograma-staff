@@ -1,10 +1,10 @@
 import type { Valores } from "../useProgress";
-import { addDias, paraData } from "../datas";
+import { addDias, hojeIso } from "../datas";
 import type { Pilar, TipoLeitura } from "../types";
 import { laboratorios } from "./blocos";
-import { diaDeEstudo, fimMes, INICIO, SESSAO_MIN, type DiaSemana, type Parte } from "./cronograma";
+import { diaDeEstudo, DURACAO_MESES, fimMes, inicioAnoDoCiclo, INICIO, SESSAO_MIN, type DiaSemana } from "./cronograma";
 import { MODULOS, type Modulo } from "./cursos";
-import { assuntos, assuntosDoMes, horasPratica, minLeitura, obrigatorias } from "./trilha";
+import { assuntos, assuntosDoMes, minLeitura, obrigatorias } from "./trilha";
 
 // Fila única com todas as tarefas dos 36 meses, na ordem em que devem ser feitas.
 // Reaproveita os IDs da trilha e dos laboratórios: marcar aqui marca no mapa e vice-versa.
@@ -34,18 +34,15 @@ const doMes = (mes: number): Tarefa[] => {
     // Leitura opcional (aprofundamento) não entra na fila nem segura a prática.
     ...obrigatorias(x).map(l => fatiar(l.id, { mes, assuntoId: x.id, tipo: "leitura", texto: `${l.tipo === "vídeo" ? "Assistir" : "Ler"}: ${l.titulo} (${l.fonte})`, minutos: minLeitura(l), url: l.url, titulo: l.titulo, fonte: l.fonte, formato: l.tipo, ...(l.curso ? { curso: true } : {}) })),
   ]).flat();
-  const pratica = xs.flatMap(x => fatiar(x.pratica.id, { mes, assuntoId: x.id, tipo: "pratica", texto: `Prática: ${x.pratica.texto}`, titulo: x.pratica.texto, minutos: horasPratica(x) * 60 }));
-  const atividades = lab ? lab.atividades.flatMap(a => fatiar(a.id, { mes, tipo: "lab", texto: `Laboratório M${String(mes).padStart(2, "0")}: ${a.texto}`, titulo: a.texto, minutos: 120 })) : [];
-  const evid = lab ? [{ id: `${lab.id}-evid`, baseId: `${lab.id}-evid`, ultima: true, mes, tipo: "evidencia" as const, texto: `Registrar as evidências do laboratório M${String(mes).padStart(2, "0")} (abrir o mês e preencher)`, minutos: 20 }] : [];
-  return [...teoria, ...pratica, ...atividades, ...evid];
+  const atividades = lab ? lab.atividades.map((a, i) => fatiar(a.id, { mes, tipo: "lab", texto: a.texto, titulo: a.texto, minutos: i === 3 ? 360 : 390 })) : [];
+  const evid = lab ? [{ id: `${lab.id}-evid`, baseId: `${lab.id}-evid`, ultima: true, mes, tipo: "evidencia" as const, texto: `Registrar as evidências do laboratório M${String(mes).padStart(2, "0")} (abrir o mês e preencher)`, minutos: 30 }] : [];
+  return [...atividades.flatMap((atividade, i) => [...teoria.filter(t => t.baseId === MODULOS[(mes - 1) * 4 + i].id), ...atividade]), ...evid];
 };
 
-export const TAREFAS: Tarefa[] = Array.from({ length: 36 }, (_, i) => doMes(i + 1)).flat();
+export const TAREFAS: Tarefa[] = Array.from({ length: DURACAO_MESES }, (_, i) => doMes(i + 1)).flat();
 export const tarefaById = new Map(TAREFAS.map(t => [t.id, t]));
 export const assuntoById = new Map(assuntos.map(x => [x.id, x]));
 export const pilarDe = (t: Tarefa): Pilar | undefined => t.assuntoId ? assuntoById.get(t.assuntoId)?.pilar : undefined;
-const teoriaDe = new Map<string, Tarefa[]>();
-TAREFAS.forEach(t => { if (t.assuntoId && t.tipo === "leitura") teoriaDe.set(t.assuntoId, [...(teoriaDe.get(t.assuntoId) ?? []), t]); });
 
 export const feita = (t: Tarefa, done: Set<string>, valores: Valores) => {
   if (done.has(t.id) || done.has(t.baseId)) return true;
@@ -53,8 +50,8 @@ export const feita = (t: Tarefa, done: Set<string>, valores: Valores) => {
   const ev = laboratorios[t.mes - 1]?.evidencias ?? [];
   return ev.length > 0 && ev.every(e => e.id in valores);
 };
-/** IDs a marcar/desmarcar. Desmarcar uma sessão desfaz também o id original. */
-export const idsParaMarcar = (t: Tarefa, valor: boolean) => valor ? (t.ultima && t.baseId !== t.id ? [t.id, t.baseId] : [t.id]) : [...new Set([t.id, t.baseId])];
+/** A marcação de uma sessão não conclui as demais. Desmarcá-la também desfaz o id original, se houver. */
+export const idsParaMarcar = (t: Tarefa, valor: boolean) => valor ? [t.id] : [...new Set([t.id, t.baseId])];
 
 // Sessões de cada tarefa (baseId → tarefas), montado uma vez.
 const sessoesDe = new Map<string, Tarefa[]>();
@@ -63,8 +60,8 @@ TAREFAS.forEach(t => { const ss = sessoesDe.get(t.baseId); if (ss) ss.push(t); e
 const SESSOES = [...sessoesDe].filter(([, ss]) => ss.length > 1).map(([b, ss]) => [b, ss.map(s => s.id)] as const);
 /**
  * Regra única de "feito": o id original. Toda tarefa cujas sessões estão todas em `done` ganha o id original,
- * em qualquer ordem de marcação (idsParaMarcar só o põe quando a sessão marcada é a última). O useProgress aplica
- * isto ao carregar e a cada gravação, então o progresso salvo de antes também fica certo. Devolve o mesmo Set se nada muda.
+ * em qualquer ordem de marcação. O useProgress deriva esse conjunto para exibir o progresso sem gravar conclusão parcial.
+ * Devolve o mesmo Set se nada muda.
  */
 export const completarSessoes = (done: Set<string>) => {
   const faltam = SESSOES.filter(([b, ids]) => !done.has(b) && ids.every(id => done.has(id))).map(([b]) => b);
@@ -86,8 +83,6 @@ export const minutosRestantes = (baseId: string, done: Set<string>, valores: Val
 /** Módulos de curso na ordem da fila (a ordem das tarefas). */
 const moduloById = new Map(MODULOS.map(m => [m.id, m]));
 export const MODULOS_NA_FILA: Modulo[] = [...new Set(TAREFAS.filter(t => t.curso).map(t => t.baseId))].map(id => moduloById.get(id)).filter((m): m is Modulo => !!m);
-/** Prática ainda presa à teoria do assunto (módulo de curso pendente): não pode virar atraso. */
-export const praticaBloqueada = (assuntoId: string, done: Set<string>, valores: Valores) => (teoriaDe.get(assuntoId) ?? []).some(x => x.curso && !feita(x, done, valores));
 
 /** Junta sessões seguidas da mesma tarefa (mesmo baseId) num grupo, para a interface mostrar um item só. */
 export const agrupar = (ts: Tarefa[]): Tarefa[][] => ts.reduce<Tarefa[][]>((gs, t) => {
@@ -102,70 +97,35 @@ export const diaDaSemana = (iso: string): DiaSemana | undefined => diaDeEstudo(i
 /** Primeiro dia com estudo a partir de iso (nunca antes do início do plano). */
 export const proximoDiaDeEstudo = (iso: string) => { let d = iso < INICIO ? INICIO : iso; while (!diaDaSemana(d)) d = addDias(d, 1); return d; };
 
-const ehTeoria = (t: Tarefa) => t.tipo === "leitura";
 export const ehCurso = (t: Tarefa) => !!t.curso;
-/** Tarefa de módulo de curso em vídeo (não uma leitura da fila de cursos). */
 export const tarefaDeVideoCurso = (t: Tarefa) => !!t.curso && t.formato === "vídeo";
-const ehLab = (t: Tarefa) => t.tipo === "lab" || t.tipo === "evidencia";
-const labDoMes = Array.from({ length: 37 }, (_, mes) => TAREFAS.filter(t => t.mes === mes && ehLab(t)));
-// A mesma PoC evolui no primeiro ano: a atividade espera as anteriores e a conclusão do laboratório anterior.
-const pronta = (t: Tarefa, done: Set<string>, valores: Valores) => {
-  if (ehLab(t) && t.mes <= 12) {
-    const doMes = labDoMes[t.mes];
-    const anteriores = doMes.slice(0, doMes.findIndex(x => x.baseId === t.baseId));
-    return anteriores.every(x => feita(x, done, valores)) && labDoMes[t.mes - 1].every(x => feita(x, done, valores));
-  }
-  return t.tipo !== "pratica" || !t.assuntoId || (teoriaDe.get(t.assuntoId) ?? []).every(x => feita(x, done, valores));
+const etapaDaSessao = (t: Tarefa) => {
+  if (ehCurso(t)) return "Estudo dirigido";
+  if (t.tipo === "evidencia") return "Revisão";
+  const sessao = t.sessao?.[0] ?? 1;
+  return sessao <= 8 ? "Construção" : sessao <= 11 ? "Validação" : "Revisão";
+};
+export const rotuloDaParte = (previsto: string, tarefas: Tarefa[]) => {
+  const etapas = [...new Set(tarefas.map(etapaDaSessao))];
+  return !etapas.length || (etapas.length === 1 && previsto.startsWith(etapas[0])) ? previsto : etapas.join(" · ");
 };
 
-// Em ordem de preferência: se a primeira lista estiver vazia, a parte usa a seguinte (o horário nunca fica vazio à toa).
-const filtros = (p: Parte): ((t: Tarefa) => boolean)[] => {
-  const doPilar = (t: Tarefa) => pilarDe(t) === p.pilar;
-  const lab = (t: Tarefa) => ehLab(t) || (t.tipo === "pratica" && pilarDe(t) === "arquitetura");
-  switch (p.fonte) {
-    // Próximo módulo de curso de qualquer pilar; sem curso pendente, a parte volta ao pilar dela (ex.: carreira na quinta).
-    case "curso": return [ehCurso, t => doPilar(t), lab, () => true];
-    case "teoria": return [t => doPilar(t) && ehTeoria(t), t => doPilar(t), lab, () => true];
-    case "pratica": return [t => doPilar(t) && t.tipo === "pratica", t => doPilar(t), lab, () => true];
-    case "lab": return [lab, () => true];
-    case "tudo": return [t => doPilar(t) || (!!p.tambem && pilarDe(t) === p.tambem)]; // inglês e carreira: sem tarefa do pilar, vale o texto da parte
-    case "fixo": return [];
-  }
-};
-
-// Enche a parte na ordem da fila; se a próxima não cabe, procura adiante uma que caiba no que sobrou
-// (ex.: 1h = leitura de 40 min + estudo de 20 min), em vez de deixar o resto do horário vazio.
-const encher = (xs: Tarefa[], minutos: number) => {
-  const out: Tarefa[] = []; let soma = 0;
-  for (const t of xs) {
-    if (soma >= minutos - 10) break;
-    if (out.length && soma + t.minutos > minutos + 10) continue;
-    out.push(t); soma += t.minutos;
-  }
-  return out;
-};
-
-/**
- * Tarefas de cada parte do dia (uma lista de ids por parte), ou null em dia livre.
- * Sempre parte do que está pendente agora: dia perdido não gera atraso, só empurra a fila.
- * Só pega tarefas até um mês à frente do mês mais atrasado, para os pilares não dispararem.
- * Exceção: nas partes de curso, o módulo de curso não tem teto (os cursos andam na frente dos meses).
- */
-export const montarDia = (iso: string, done: Set<string>, valores: Valores, opts: { semCurso?: boolean } = {}): string[][] | null => {
+/** Preenche a grade na ordem do plano, retomando a primeira sessão pendente. */
+export const montarDia = (iso: string, done: Set<string>, valores: Valores, partes?: Set<number>): string[][] | null => {
   const d = diaDaSemana(iso); if (!d) return null;
-  // semCurso: dia de resgate. A fila de cursos é uma sequência só e quem anda com ela é o Hoje;
-  // o resgate não pega módulo (seria um módulo à frente, fora de ordem) e a parte de curso cai no trabalho do pilar.
-  const todas = pendentes(done, valores), pend = todas.filter(t => pronta(t, done, valores) && !(opts.semCurso && t.curso));
-  const teto = (todas.find(t => !t.curso)?.mes ?? 36) + 1;
-  const usadas = new Set<string>();
-  return d.partes.map(p => {
-    const livres = pend.filter(t => (t.mes <= teto || (p.fonte === "curso" && t.curso)) && !usadas.has(t.id));
-    const xs = filtros(p).map(f => livres.filter(f)).find(l => l.length) ?? [];
-    const escolhidas = encher(xs, p.horas * 60); escolhidas.forEach(t => usadas.add(t.id));
-    return escolhidas.map(t => t.id);
+  const fila = pendentes(done, valores);
+  let i = 0;
+  return d.partes.map((p, indice) => {
+    const ids: string[] = [];
+    let minutos = p.horas * 60;
+    if (p.fonte === "fixo" || (partes && !partes.has(indice))) return ids;
+    for (let t = fila[i]; t && t.minutos <= minutos && iso >= inicioAnoDoCiclo(t.mes); t = fila[++i]) {
+      ids.push(t.id);
+      minutos -= t.minutos;
+    }
+    return ids;
   });
 };
-
 /**
  * Distribui a fila pelos dias de estudo de `de` até `ate`, supondo que cada dia é cumprido.
  * É só previsão: se um dia não for feito, tudo anda um dia de estudo para a frente.
@@ -192,39 +152,28 @@ export const planoAte = (fixas: string[], dataFixa: string | null, de: string, a
 };
 
 /** Próxima pendente fora da lista de hoje, para o botão "adiantar". */
-export const proximaTarefa = (done: Set<string>, valores: Valores, excluir: Set<string>) =>
-  pendentes(done, valores).find(t => !excluir.has(t.id) && pronta(t, done, valores));
-
-// Minutos por dia das partes que passam no filtro (partes "fixo" nunca consomem a fila).
-const minutosDoDia = (iso: string, conta: (p: Parte) => boolean) => (diaDaSemana(iso)?.partes ?? []).reduce((s, p) => s + (p.fonte !== "fixo" && conta(p) ? p.horas * 60 : 0), 0);
-/** Primeiro dia, a partir de hoje, em que a capacidade acumulada cobre `minutos`. */
-const andar = (hoje: string, minutos: number, capacidade: (iso: string) => number) => {
-  let d = hoje < INICIO ? INICIO : hoje, soma = capacidade(d);
-  for (let i = 0; soma < minutos && i < 5000; i++) { d = addDias(d, 1); soma += capacidade(d); }
-  return d;
-};
-const restante = (done: Set<string>, valores: Valores, f: (t: Tarefa) => boolean) => TAREFAS.filter(t => f(t) && !feita(t, done, valores)).reduce((s, t) => s + t.minutos, 0);
-
-/** Data aproximada em que a fila de cursos acaba seguindo a grade a partir de hoje; null se já acabou. */
-export const previsaoCursos = (done: Set<string>, valores: Valores, hoje: string) => {
-  const resto = restante(done, valores, ehCurso);
-  return resto ? andar(hoje, resto, iso => minutosDoDia(iso, p => p.fonte === "curso")) : null;
+export const proximaTarefa = (done: Set<string>, valores: Valores, excluir: Set<string>, iso = hojeIso()) => {
+  const fila = pendentes(done, valores);
+  const mes = fila[0]?.mes;
+  if (mes && iso < inicioAnoDoCiclo(mes)) return undefined;
+  return fila.find(t => t.baseId === fila[0]?.baseId && !excluir.has(t.id));
 };
 
-/**
- * Data em que o mês fecha seguindo a grade a partir de hoje; null se já fechou.
- * Simula a própria fila dia a dia (como projetarDias), então respeita o pilar e a fonte de cada parte:
- * as horas de curso só contam para o mês quando a parte de curso cai numa tarefa dele.
- */
-export const previsaoMes = (mes: number, done: Set<string>, valores: Valores, hoje: string, listaDeHoje?: Set<string>) => {
-  const sim = new Set(done), falta = () => TAREFAS.some(t => t.mes === mes && !feita(t, sim, valores));
+function prever(alvo: (t: Tarefa) => boolean, done: Set<string>, valores: Valores, hoje: string, listaDeHoje?: Set<string>) {
+  const sim = new Set(done), falta = () => TAREFAS.some(t => alvo(t) && !feita(t, sim, valores));
   if (!falta()) return null;
   let d = hoje < INICIO ? INICIO : hoje;
   for (let i = 0; i < 5000; i++, d = addDias(d, 1)) {
-    const partes = d === hoje && listaDeHoje ? [[...listaDeHoje]] : montarDia(d, sim, valores); if (!partes) continue;
-    partes.flat().forEach(id => { const t = tarefaById.get(id); if (t) idsParaMarcar(t, true).forEach(x => sim.add(x)); });
+    const ids = d === hoje && listaDeHoje ? [...listaDeHoje] : montarDia(d, sim, valores)?.flat();
+    if (!ids) continue;
+    ids.forEach(id => { const t = tarefaById.get(id); if (t) idsParaMarcar(t, true).forEach(x => sim.add(x)); });
     if (!falta()) return d;
   }
-  return d;
-};
+  return null;
+}
+
+export const previsaoCursos = (done: Set<string>, valores: Valores, hoje: string, listaDeHoje?: Set<string>) =>
+  prever(ehCurso, done, valores, hoje, listaDeHoje);
+export const previsaoMes = (mes: number, done: Set<string>, valores: Valores, hoje: string, listaDeHoje?: Set<string>) =>
+  prever(t => t.mes === mes, done, valores, hoje, listaDeHoje);
 export const metaMes = fimMes;

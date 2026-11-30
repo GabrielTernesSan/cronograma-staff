@@ -18,10 +18,10 @@ export const quarterIds = (t: Trimestre) => [...quarterLabs(t).flatMap((l) => [.
 export const quarterDone = (t: Trimestre, done: Set<string>, valores: Valores) => countDone([...quarterLabs(t).flatMap((l) => l.atividades.map((a) => a.id)), ...t.marcos.map((m) => m.id)], done) + countValues(quarterLabs(t).flatMap((l) => l.evidencias.map((e) => e.id)), valores);
 export const pct = (part: number, total: number) => total === 0 ? 0 : Math.round((part / total) * 100);
 // Subtópicos e leituras opcionais (aprofundamento) não contam: o assunto fecha com os cursos, as leituras obrigatórias e a prática.
-export const assuntoIds = (x: Assunto) => [...obrigatorias(x).map((l) => l.id), x.pratica.id];
+export const assuntoIds = (x: Assunto) => [...obrigatorias(x).map((l) => l.id), ...laboratorios[x.mes - 1].atividades.map(a => a.id)];
 export const ALL_ASSUNTO_IDS = assuntos.flatMap(assuntoIds);
 // Módulos de curso de verdade (Branas e Alura); as leituras em português ficam de fora do contador.
-export const ALL_CURSO_IDS = MODULOS.filter((m) => m.formacao !== "leitura").map((m) => m.id);
+export const ALL_CURSO_IDS = MODULOS.map((m) => m.id);
 
 export type ProgressoCurso = { curso: string; url: string; formacao: keyof typeof FORMACOES; feitos: number; total: number; minutosRestantes: number; minutosTotal: number };
 /** Progresso por curso: cada formação do Branas é um curso, cada curso da Alura é um, e as leituras em português são um grupo. Na ordem do catálogo. */
