@@ -11,10 +11,10 @@ import { ALL_ACTIVITY_IDS, ALL_ASSUNTO_IDS, ALL_EVIDENCE_IDS, ALL_LEITURA_IDS, A
 import type { Assunto, Laboratorio, Pilar, Trimestre } from "@/lib/types";
 
 const title = (p: Pilar) => PILARES[p].titulo;
-const DOT: Record<Pilar, string> = { arquitetura: "bg-accent", ia: "bg-measure", cloud: "bg-ok", ingles: "bg-decisao", carreira: "bg-warn" };
+const DOT: Record<Pilar, string> = { arquitetura: "bg-accent", ia: "bg-measure", ingles: "bg-decisao", carreira: "bg-warn" };
 const ANOS = [
-  { n: 1, nome: "Base sênior com IA", meses: periodo(1, 12) },
-  { n: 2, nome: "Contrato remoto internacional", meses: periodo(13, 24) },
+  { n: 1, nome: "Base de AI Engineer e arquiteto", meses: periodo(1, 12) },
+  { n: 2, nome: "Especialização e contrato remoto", meses: periodo(13, 24) },
   { n: 3, nome: "Mudança com visto", meses: periodo(25, 36) },
 ];
 type Sel = { kind: "assunto"; id: string } | { kind: "mes"; mes: number } | { kind: "tri"; id: string } | null;
@@ -30,8 +30,8 @@ export function Roadmap() {
   return <div className="mx-auto max-w-[1180px] px-6 pb-24">
     <header className="border-b-2 border-text pb-6 pt-12">
       <p className="label mb-4">36 meses · início {fmtDia(INICIO)}/{INICIO.slice(0, 4)} · {fmtMesAno(INICIO)} → {fmtMesAno(metaMes(36))} · 8h/semana · decisões com evidência</p>
-      <h1 className="max-w-[19ch] text-[clamp(2.1rem,6vw,3.7rem)] font-bold leading-[1.08] tracking-tight">Senior Abroad: Architecture, AI Engineering &amp; Cloud</h1>
-      <p className="mt-4 max-w-[70ch] text-[18px] leading-relaxed">Engenheiro sênior de .NET e Azure que constrói e opera sistemas com IA em produção: agentes com limites, RAG com avaliação, plataforma e custo. A saída do Brasil acontece em dois passos: primeiro um contrato remoto internacional, que prova o nível e forma reserva; depois a mudança com visto patrocinado.</p>
+      <h1 className="max-w-[19ch] text-[clamp(2.1rem,6vw,3.7rem)] font-bold leading-[1.08] tracking-tight">AI Engineer Abroad: AI Engineering &amp; Architecture</h1>
+      <p className="mt-4 max-w-[70ch] text-[18px] leading-relaxed">AI Engineer sênior que projeta, constrói e opera sistemas de IA em produção: LLMs em Python, RAG e agentes medidos por evals, sobre uma arquitetura que aguenta escala, falha, segurança e custo. O roadmap é revisado a cada trimestre, porque o mercado de IA muda rápido. A saída do Brasil acontece em dois passos: primeiro um contrato remoto internacional, que prova o nível e forma reserva; depois a mudança com visto patrocinado.</p>
       <ol className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 font-mono">{ROTA.map((r, i) => <li key={r.codigo} className="flex items-center gap-3">{i > 0 && <span aria-hidden className="h-px w-8 border-t border-dashed border-muted sm:w-14" />}<span className="flex flex-col"><span className="font-display text-xl font-bold">{r.codigo}</span><span className="text-[11px] text-muted">{r.quando} · {r.texto}</span></span></li>)}</ol>
       <dl className="mt-6 flex flex-wrap gap-x-7 gap-y-2 font-mono text-xs text-muted">
         <Stat l="assuntos" v={`${topicsDone}/${assuntos.length}`} /><Stat l="leituras" v={`${countDone(ALL_LEITURA_IDS, done)}/${ALL_LEITURA_IDS.length}`} /><Stat l="laboratórios" v={`${labsComplete(done, valores)}/${laboratorios.length}`} /><Stat l="marcos" v={`${countDone(ALL_MARCO_IDS, done)}/${ALL_MARCO_IDS.length}`} /><Stat l="progresso real" v={`${app.loaded ? pct(activities + evidence + topicItems, total) : 0}%`} />

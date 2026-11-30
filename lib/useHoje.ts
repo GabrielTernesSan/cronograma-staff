@@ -7,7 +7,7 @@ import { hojeIso } from "./datas";
 
 // O dia é "congelado": as tarefas são escolhidas na primeira abertura do dia e não mudam
 // quando você marca algo. Num dia novo, recomeça da próxima pendente (dia perdido empurra tudo).
-const KEY = "cronograma-staff:hoje:v2";
+const KEY = "cronograma-staff:hoje:v3";
 type Salvo = { data: string; partes: string[][]; extra: string[] };
 
 const ler = (): Salvo | null => { try { const v = JSON.parse(localStorage.getItem(KEY) ?? "null"); return v && typeof v.data === "string" && Array.isArray(v.partes) && Array.isArray(v.extra) ? v : null; } catch { return null; } };

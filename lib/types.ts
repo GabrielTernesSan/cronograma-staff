@@ -1,4 +1,4 @@
-export type Pilar = "arquitetura" | "ia" | "cloud" | "ingles" | "carreira";
+export type Pilar = "arquitetura" | "ia" | "ingles" | "carreira";
 
 export type Activity = { id: string; texto: string };
 export type Evidence = { id: string; label: string; prova: string };

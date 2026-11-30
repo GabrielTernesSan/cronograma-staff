@@ -1,26 +1,46 @@
-# Senior Abroad: Architecture, AI Engineering & Cloud
+# AI Engineer Abroad: AI Engineering & Architecture
 
-Roadmap de 36 meses (início em 10/11/2026, até nov/2029), com oito horas semanais como referência, para chegar a sênior em IA e plataforma, fechar um contrato remoto internacional e sair do Brasil com visto de trabalho.
+Roadmap de 36 meses (início em 30/11/2026, até nov/2029), com 8 horas semanais, para virar AI Engineer sênior com base forte de arquitetura, fechar um contrato remoto internacional (mês 24) e sair do Brasil com visto de trabalho (mês 36).
 
-## O que mudou
+## Foco
 
-- 36 laboratórios mensais em 12 trimestres, divididos em três anos: base sênior com IA, contrato remoto internacional e mudança com visto.
-- Os laboratórios técnicos da versão anterior (especificação, Clean Architecture, RAG, agentes, evals, segurança, plataforma, eventos, SRE, governança) continuam; produto, receita e SaaS saíram do caminho principal.
-- Novas trilhas de Inglês e Carreira & mudança: portfólio público, entrevistas de system design, busca de vaga, contrato, documentos, visto, saída fiscal e chegada.
-- Seção de mercado (o que as vagas pedem em 2026 e leitura de futuro) e tabela de destinos com o salário mínimo de visto de 2026.
-- Ritmo de 8h/semana, de quarta a domingo (1h na quarta, 1h30 na quinta e na sexta, 2h no sábado e no domingo), com uma grade fixa por pilar no topo da página: checkbox por dia, horas do mês e ofensiva de semanas focadas (6h ou mais).
+- **IA Engineering** (cerca de 3h por semana): LLMs em Python, RAG, evals, agentes, MCP, segurança de LLM, fine-tuning com critério, serving e LLMOps, com base de ML (NumPy, scikit-learn, PyTorch, transformers).
+- **Arquitetura & Plataforma** (cerca de 3h por semana): fundamentos, ADR e C4, DDD, APIs, dados e pgvector, filas e workflows duráveis, sistemas distribuídos, resiliência, segurança, AWS, Kubernetes, SRE, FinOps e system design. O antigo pilar Cloud entrou aqui.
+- **Inglês** e **Carreira & mudança**: portfólio público, entrevistas, busca de vaga, contrato, visto e chegada.
+- 36 laboratórios mensais sobre uma mesma PoC: um assistente interno de IA. Cada laboratório técnico entrega algo de IA medido por eval e uma decisão de arquitetura registrada.
+- A seção de mercado resume o que as vagas de AI Engineer pediam em 2026 (Python, LLMs, evals, agentes, RAG, cloud e o prêmio pago por sistemas distribuídos).
+- **Revisão trimestral**: o mercado de IA muda rápido. Todo trimestre tem o marco "Revisar o roadmap", que pede para ler 20 vagas atuais e atualizar ferramentas, assuntos e links dos 3 meses seguintes em `lib/data/trilha.ts` e `lib/data/blocos.ts`.
 
 ## Hoje
 
-No topo da página, o painel **Hoje** abre o dia da grade semanal (quarta a domingo; segunda e terça livres) e coloca, em cada parte do dia, as tarefas da trilha que cabem nela: teoria do pilar do dia, prática (só depois da teoria do mesmo assunto), laboratório, inglês e carreira. Dia perdido não vira atraso: o próximo dia de estudo começa da tarefa pendente seguinte. A data de início (`INICIO`), a grade (`SEMANA`, com a `fonte` de cada parte) e o tamanho das sessões (`SESSAO_MIN`) ficam em `lib/data/cronograma.ts`; a fila de tarefas e a montagem do dia, em `lib/data/agenda.ts`.
+No topo da página, o painel **Hoje** abre o dia da grade semanal e coloca, em cada parte do dia, as tarefas da trilha que cabem nela. A semana vai de quarta a domingo; segunda e terça ficam livres.
 
-A lista fica fixa durante o dia, salva em `cronograma-staff:hoje:v2`; ao concluí-la, é possível adiantar a próxima tarefa. Tarefas de mais de 1h são divididas em sessões de 30 min, e a última conclui o item da trilha. Marcar a última tarefa de uma parte marca a parte na grade da semana (horas e ofensiva). Em dia livre ou antes do início, o painel mostra a prévia do próximo dia de estudo; em desenvolvimento, `?hoje=2026-11-11` simula a data. `npm run check:agenda` testa as regras.
+| Dia | Partes |
+|---|---|
+| Qua | 1h IA teoria |
+| Qui | 30 min listening, 30 min carreira, 30 min prática de arquitetura |
+| Sex | 1h IA teoria, 30 min prática de IA |
+| Sáb | 1h arquitetura teoria, 1h laboratório |
+| Dom | 1h inglês, 30 min arquitetura teoria, 30 min fechamento da semana |
+
+A prática só aparece depois da teoria do mesmo assunto. Dia perdido não vira atraso: o próximo dia de estudo começa da tarefa pendente seguinte.
+
+Onde ficam as coisas:
+- Em `lib/data/cronograma.ts`: a data de início (`INICIO`), a grade (`SEMANA`, com a `fonte` de cada parte) e o tamanho das sessões (`SESSAO_MIN`).
+- Em `lib/data/agenda.ts`: a fila de tarefas e a montagem do dia.
+
+A lista do dia fica fixa e é salva em `cronograma-staff:hoje:v3`. Tarefas de mais de 1h são divididas em sessões de 30 min. Em desenvolvimento, `?hoje=2026-12-02` simula a data. `npm run check:agenda` testa as regras.
 
 ## Dados e progresso
 
-O conteúdo está em `lib/data/blocos.ts` e `lib/data/cronograma.ts`. A interface está em `components/Roadmap.tsx`.
+O conteúdo está nestes arquivos:
+- `lib/data/trilha.ts`: os assuntos, com subtópicos, leituras verificadas e prática.
+- `lib/data/blocos.ts`: os laboratórios.
+- `lib/data/cronograma.ts`: a grade, o mercado, os materiais e os trimestres.
 
-O progresso é salvo localmente em `cronograma-staff:v4`, com exportação/importação JSON. Ao abrir a nova versão, o estado anterior `cronograma-staff:v3` é preservado no exportável como histórico legado e **não** é contabilizado como avanço no novo roadmap.
+A interface está em `components/Roadmap.tsx`.
+
+O progresso é salvo localmente em `cronograma-staff:v5` e sincronizado na nuvem (Neon, `PUT /api/progresso` com token). Também dá para exportar e importar em JSON. A troca para a trilha de AI Engineer recomeçou o progresso do zero. O estado anterior (`cronograma-staff:v4`) fica no exportável como histórico legado e não conta como avanço. Dados da nuvem sem `version: 5` são ignorados.
 
 ## Rodar localmente
 

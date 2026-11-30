@@ -1,9 +1,9 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { parse, quando, saved, type State, type Valores } from "./progresso";
+import { atual as versaoAtual, parse, quando, saved, type State, type Valores } from "./progresso";
 export type { Valores };
 export type Sync = "sem-token" | "salvando" | "salvo" | "erro";
-const STORAGE_KEY = "cronograma-staff:v4", LEGACY_KEY = "cronograma-staff:v3", TOKEN_KEY = "cronograma-staff:token", API = "/api/progresso";
+const STORAGE_KEY = "cronograma-staff:v5", LEGACY_KEY = "cronograma-staff:v4", TOKEN_KEY = "cronograma-staff:token", API = "/api/progresso";
 const EMPTY: State = { done: new Set(), valores: {} };
 const write = (s: State, at?: string) => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saved(s, at))); } catch {} return s; };
 const lerToken = () => { try { return localStorage.getItem(TOKEN_KEY) ?? ""; } catch { return ""; } };
@@ -14,7 +14,7 @@ export function useProgress() {
   const [state, setState] = useState<State>(EMPTY); const [loaded, setLoaded] = useState(false); const [sync, setSync] = useState<Sync>("sem-token");
   const token = useRef(""), sujo = useRef(false), timer = useRef<ReturnType<typeof setTimeout>>(undefined), atual = useRef(state); atual.current = state;
   const enviar = useCallback(async (s: State) => { if (!token.current) return setSync("sem-token"); setSync("salvando"); try { const r = await fetch(API, { method: "PUT", headers: { authorization: `Bearer ${token.current}`, "content-type": "application/json" }, body: JSON.stringify(saved(s, localAt() || undefined)) }); if (r.status === 401) { token.current = ""; gravarToken(""); setSync("erro"); } else setSync(r.ok ? "salvo" : "erro"); } catch { setSync("erro"); } }, []);
-  useEffect(() => { token.current = lerToken(); const local = read(); setState(local); if (!token.current) setSync("sem-token"); const at = localAt(); fetch(API, { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => { if (sujo.current || !j?.dados) return void (at && token.current && enviar(local)); const s = parse(j.dados), sAt = quando(j.dados); if (s && sAt >= at) { setState(write(s, sAt || undefined)); if (token.current) setSync("salvo"); } else if (token.current) enviar(local); }).catch(() => token.current && setSync("erro")).finally(() => setLoaded(true)); }, [enviar]);
+  useEffect(() => { token.current = lerToken(); const local = read(); setState(local); if (!token.current) setSync("sem-token"); const at = localAt(); fetch(API, { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => { if (sujo.current || !j?.dados || !versaoAtual(j.dados)) return void (at && token.current && enviar(local)); const s = parse(j.dados), sAt = quando(j.dados); if (s && sAt >= at) { setState(write(s, sAt || undefined)); if (token.current) setSync("salvo"); } else if (token.current) enviar(local); }).catch(() => token.current && setSync("erro")).finally(() => setLoaded(true)); }, [enviar]);
   useEffect(() => { if (!sujo.current) return; sujo.current = false; clearTimeout(timer.current); timer.current = setTimeout(() => enviar(atual.current), 800); }, [state, enviar]);
   const gravar = useCallback((s: State) => { sujo.current = true; return write(s); }, []);
   const commit = useCallback((s: State) => setState(gravar(s)), [gravar]);
