@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useApp } from "@/lib/app-context";
-import { laboratorios } from "@/lib/data/blocos";
-import { agrupar, assuntoById, feita, idsDaTarefa, idsParaMarcar, metaMes, minutosRestantes, minutosTotais, MODULOS_NA_FILA, proximaSessao, proximaTarefa, sessoesFeitas, tarefaDeVideoCurso, planoAte, previsaoCursos, previsaoMes, TAREFAS, tarefaById, type Tarefa, type TipoTarefa } from "@/lib/data/agenda";
+import { CONTEXTO, laboratorios } from "@/lib/data/blocos";
+import { agrupar, atividadeDeIngles, assuntoById, feita, idsDaTarefa, idsParaMarcar, metaMes, minutosRestantes, minutosTotais, MODULOS_NA_FILA, proximaSessao, proximaTarefa, sessoesFeitas, tarefaDeVideoCurso, planoAte, previsaoCursos, previsaoMes, TAREFAS, tarefaById, type Tarefa, type TipoTarefa } from "@/lib/data/agenda";
 import { diaDeEstudo, diasDaSemana, DESTINOS, DESTINOS_NOTA, emReserva, fimReservaDaData, FIM_RESERVA, INICIO, inicioAnoDoCiclo, inicioMes, materiais, MERCADO_DADOS, MERCADO_FONTES, MERCADO_LEITURA, META_SEMANA, periodo, PILARES, RITMO_NOTA, ROTA, SEMANA, trimestres } from "@/lib/data/cronograma";
 import { cursoDe, fonteCurtaDe, urlDe } from "@/lib/data/cursos";
 import { assuntos, assuntosDoMes, ehVideoCurso, horasTeoria, minLeitura, obrigatorias, opcionais } from "@/lib/data/trilha";
@@ -137,7 +137,13 @@ function Hoje({ h, onSelect }: { h: HojeApi; onSelect: (s: Sel) => void }) {
       </button>}
     </div>
     {!hoje && proximo && <p className="mt-4 rounded-lg bg-surface2 px-4 py-2.5 text-[14px] text-muted">{antesDoInicio ? `Segunda e terça são livres; o primeiro estudo é ${fmtDiaSemana(proximo.data)}.` : `Hoje é dia livre. Abaixo, a prévia de ${fmtDiaSemana(proximo.data)}.`}</p>}
-    {dia && seg && proximoItem && !aguardandoAno && <PartesDoDia dia={dia} seg={seg} ativo={!!hoje} onSelect={onSelect} />}
+    {dia && seg && proximoItem && !aguardandoAno && <>
+      <div className="mt-5 rounded-xl border border-line bg-surface2/60 px-4 py-3">
+        <h2 className="text-[14px] font-semibold">Projeto da trilha · Central de suporte</h2>
+        <p className="mt-1 text-[13px] leading-relaxed text-muted">{CONTEXTO}</p>
+      </div>
+      <PartesDoDia dia={dia} seg={seg} ativo={!!hoje} onSelect={onSelect} />
+    </>}
     {extra.length > 0 && <div className="mt-4 rounded-xl border border-line"><p className="label border-b border-line-soft px-4 py-2.5">{hoje ? "Adiantadas" : "Adiantadas hoje (dia livre)"}</p><ul className="divide-y divide-line-soft">{agrupar(extra).map(g => <TarefaItem key={g[0].id} g={g} onSelect={onSelect} />)}</ul></div>}
     {concluido && proximoItem && <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-ok/10 px-4 py-3"><p className="font-semibold text-ok" role="status">✓ Dia concluído</p>{podeAdiantar && <Btn onClick={adiantar}>adiantar a próxima tarefa</Btn>}</div>}
     {proximoItem && <p className="mt-4 text-[12.5px] text-muted">Se perder um dia, o próximo estudo retoma a primeira tarefa pendente.</p>}
@@ -147,6 +153,7 @@ function Hoje({ h, onSelect }: { h: HojeApi; onSelect: (s: Sel) => void }) {
 // Cada parte da grade é um bloco com as tarefas da trilha que cabem nela; a mesma caixa marca a parte na grade semanal.
 function PartesDoDia({ dia, seg, ativo, onSelect }: { dia: DiaHoje; seg: Date; ativo: boolean; onSelect: (s: Sel) => void }) {
   const a = useApp();
+  const ingles = atividadeDeIngles(dia.partes.flatMap(p => p.tarefas)[0]);
   return <ol className="mt-5 grid gap-3">{dia.partes.map(p => {
     const id = parteId(seg, dia.dia.dow, p.indice), f = parteFeita(seg, dia.dia, p.indice, a.done), base = dia.dia.partes[p.indice];
     // Marcar a última tarefa da parte marca a parte; desmarcar uma tarefa desmarca a parte.
@@ -159,7 +166,11 @@ function PartesDoDia({ dia, seg, ativo, onSelect }: { dia: DiaHoje; seg: Date; a
         {ativo && <input aria-label={`Marcar parte: ${p.texto}`} type="checkbox" className="mt-0.5 size-4 shrink-0" checked={f} onChange={() => a.setMany([id], !f)} />}
       </label>
       {p.tarefas.length > 0 ? <ul className="divide-y divide-line-soft">{agrupar(p.tarefas).map(g => <TarefaItem key={g[0].id} g={g} onSelect={onSelect} aoMarcar={ativo ? aoMarcar : undefined} />)}</ul>
-        : <p className="px-4 py-3 text-[13px] text-muted">{base?.fonte === "fixo" ? "Atividade fixa: siga o texto acima." : "Nada da fila cabe aqui hoje."}</p>}
+        : base?.pilar === "ingles" ? <div className="space-y-1 px-4 py-3 text-[13px] leading-relaxed">
+          {ingles && <p className="font-semibold">{ingles.titulo}</p>}
+          <p>{ingles?.instrucao ?? "Em inglês, resuma no README da central de suporte o que você estudou ou implementou por último e como verificar o resultado."}</p>
+          {ingles && <p className="text-muted">{ingles.objetivo}</p>}
+        </div> : <p className="px-4 py-3 text-[13px] text-muted">{base?.fonte === "fixo" ? "Atividade fixa: siga o texto acima." : "Nada da fila cabe aqui hoje."}</p>}
     </li>;
   })}</ol>;
 }
@@ -266,6 +277,7 @@ function Semana({ h, onSelect }: { h: HojeApi; onSelect: (s: Sel) => void }) {
         const marcarDia = () => c ? a.setMany([id, ...partes], false) : a.setMany(partes, true);
         const marcarParte = (i: number) => { if (!a.done.has(id)) return a.toggle(partes[i]); a.setMany([id, partes[i]], false); a.setMany(partes.filter((_, j) => j !== i), true); };
         const doDia = tarefasDoDia(paraIso(dataDoDia(seg, d.dow)));
+        const ingles = atividadeDeIngles(doDia?.flat()[0]);
         return <div key={d.dow} className="flex items-start gap-3 border-b border-line-soft px-4 py-3 last:border-0">
           <input aria-label={`Marcar ${d.dia} inteiro`} className="mt-1 size-4 shrink-0 cursor-pointer" type="checkbox" checked={c} ref={el => { if (el) el.indeterminate = parcial; }} onChange={marcarDia} />
           <span className="w-12 shrink-0 font-mono text-[12px]"><span className="block font-bold">{d.dia}</span><span className="text-muted">{ddmm(dataDoDia(seg, d.dow))}</span></span>
@@ -273,6 +285,7 @@ function Semana({ h, onSelect }: { h: HojeApi; onSelect: (s: Sel) => void }) {
             {d.partes.map((p, i) => { const f = parteFeita(seg, d, i, a.done); return <label key={i} className="mt-1 flex cursor-pointer items-start gap-2 text-[13.5px] leading-snug">
               <input className="mt-0.5 size-3.5 shrink-0" type="checkbox" checked={f} onChange={() => marcarParte(i)} />
               <span className="flex-1"><span className={`${f ? "text-muted line-through" : "text-muted"}`}>{p.texto}</span>
+                {p.pilar === "ingles" && ingles && <span className="mt-1 block text-[13px]">{ingles.instrucao}</span>}
                 {doDia?.[i]?.length ? <ul className="mt-1 space-y-0.5">{agrupar(doDia[i]).map(g => { const t = g[0], ok = g.every(x => feita(x, a.done, a.valores)); return <li key={t.id} className={`flex gap-1.5 text-[13px] ${ok ? "text-muted line-through" : "text-text"}`}><span aria-hidden className="text-muted">·</span><span>{t.url ? <a href={t.url} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()} className="hover:text-accent hover:underline">{t.titulo ?? t.texto} ↗</a> : t.titulo ?? t.texto}{t.sessao ? ` · ${fmtSessoes(g)}` : ""} <span className="font-mono text-[11px] text-muted">{minutosTotal(g)} min</span></span></li>; })}</ul> : null}
               </span><span className="shrink-0 font-mono text-[11px] text-muted">{fmtH(p.horas)}</span>
             </label>; })}

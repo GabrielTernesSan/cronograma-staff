@@ -4,6 +4,7 @@ import type { Pilar, TipoLeitura } from "../types";
 import { laboratorios } from "./blocos";
 import { diaDeEstudo, DURACAO_MESES, fimMes, inicioAnoDoCiclo, INICIO, SESSAO_MIN, type DiaSemana } from "./cronograma";
 import { MODULOS, type Modulo } from "./cursos";
+import { plano } from "./plano";
 import { assuntos, assuntosDoMes, minLeitura, obrigatorias } from "./trilha";
 
 // Fila única com todas as tarefas dos 36 meses, na ordem em que devem ser feitas.
@@ -43,6 +44,27 @@ const doMes = (mes: number): Tarefa[] => {
 
 export const TAREFAS: Tarefa[] = Array.from({ length: DURACAO_MESES }, (_, i) => doMes(i + 1)).flat();
 export const tarefaById = new Map(TAREFAS.map(t => [t.id, t]));
+const inglesPrimeiroCiclo = [
+  "No README da central de suporte, escreva em inglês um parágrafo sobre o problema que a API resolve e três cenários de aceite para abertura e triagem de chamados.",
+  "No README da central de suporte, descreva em inglês o diagrama C4 e o papel de cada módulo. Se a escolha do monólito modular já estiver definida, anote a justificativa para o ADR.",
+  "Atualize o README em inglês com os passos já testados para executar a API ASP.NET Core com PostgreSQL e experimentar a abertura e a triagem de um chamado.",
+  "Publique em inglês o ADR da escolha do monólito modular. Registre o contexto, as alternativas consideradas, a decisão e as consequências para a central de suporte."
+];
+
+export const atividadeDeIngles = (tarefa?: Tarefa) => {
+  if (!tarefa) return;
+  const ciclo = plano[tarefa.mes - 1];
+  if (!ciclo) return;
+  const semanaDoCurso = semanaDoModulo.get(tarefa.baseId);
+  const [mes, , titulo, semanas] = ciclo;
+  const atividade = laboratorios[mes - 1].atividades.findIndex(a => a.id === tarefa.baseId);
+  const semana = semanaDoCurso !== undefined ? (semanaDoCurso - 1) % 4 : atividade >= 0 ? atividade : 3;
+  const instrucao = mes === 1 ? inglesPrimeiroCiclo[semana] : semana === 3
+    ? "Registre em inglês a decisão do ciclo em um ADR, com alternativas e consequências. Se a semana não tiver uma decisão de arquitetura, atualize o README com o resultado e como reproduzi-lo."
+    : "Atualize o README da central de suporte em inglês com o objetivo abaixo, o que já foi feito e como verificar o resultado.";
+  return { titulo: `Ciclo ${mes} · Semana ${semana + 1} · ${titulo}`, objetivo: semanas[semana], instrucao };
+};
+
 export const assuntoById = new Map(assuntos.map(x => [x.id, x]));
 export const pilarDe = (t: Tarefa): Pilar | undefined => t.assuntoId ? assuntoById.get(t.assuntoId)?.pilar : undefined;
 

@@ -7,7 +7,7 @@ require.extensions[".ts"] = (module, filename) => module._compile(ts.transpileMo
 }).outputText, filename);
 
 
-const { TAREFAS, tarefaById, idsParaMarcar, montarDia, metaMes, previsaoCursos, previsaoMes, proximaTarefa, feita, rotuloDaParte, diaDaSemana } = require("../lib/data/agenda.ts");
+const { TAREFAS, atividadeDeIngles, tarefaById, idsParaMarcar, montarDia, metaMes, previsaoCursos, previsaoMes, proximaTarefa, feita, rotuloDaParte, diaDaSemana } = require("../lib/data/agenda.ts");
 const { INICIO, SEMANA, inicioMes, FIM_ATIVO, FIM_RESERVA, emReserva } = require("../lib/data/cronograma.ts");
 const { addDias, paraData } = require("../lib/datas.ts");
 const { plano } = require("../lib/data/plano.ts");
@@ -32,6 +32,13 @@ for(let m=1;m<=36;m++) {
 const done=new Set(), valores={};
 const primeira=montarDia("2026-12-02",done,valores);
 assert.deepEqual(primeira,montarDia("2026-12-09",done,valores));
+const primeiraAtividadeDeIngles = atividadeDeIngles(tarefaById.get(primeira[0][0]));
+assert.match(primeiraAtividadeDeIngles.titulo, /Ciclo 1 · Semana 1/);
+assert.match(primeiraAtividadeDeIngles.instrucao, /README.*três cenários de aceite/);
+assert.match(atividadeDeIngles(tarefaById.get("plano12-fonte-2-reforco")).titulo, /Semana 2/);
+assert.match(atividadeDeIngles(tarefaById.get("plano12-lab-1-s4~s1")).instrucao, /ADR.*monólito modular/);
+assert.match(atividadeDeIngles(TAREFAS.find(t => t.baseId === "plano12-fonte-5")).titulo, /Ciclo 2 · Semana 1/);
+assert.equal(atividadeDeIngles(), undefined);
 // M1 abre com um par: o artigo principal (60 min) e o reforço (30 min) somam a 1h30 de uma parte.
 assert.deepEqual(montarDia("2026-12-04",done,valores).flat(), ["plano12-fonte-1", "plano12-fonte-1-reforco"]);
 assert.deepEqual(montarDia("2026-12-02",done,valores)[0], ["plano12-fonte-1"], "quarta: 1h do artigo principal");

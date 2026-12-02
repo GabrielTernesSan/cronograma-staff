@@ -43,7 +43,7 @@ export type Fonte = "curso" | "teoria" | "pratica" | "tudo" | "lab" | "fixo";
 export type Parte = { horas: number; texto: string; pilar?: Pilar; tambem?: Pilar; fonte: Fonte };
 const dia = (dia: string, dow: number, pilares: Pilar[], partes: Parte[]) => ({ dia, dow, pilares, partes, horas: partes.reduce((t, p) => t + p.horas, 0) });
 export const SEMANA = [
- dia("qua", 3, ["arquitetura", "ingles"], [{ horas: 1, texto: "Estudo dirigido: fonte da etapa e pergunta da semana", pilar: "arquitetura", fonte: "curso" }, { horas: 1, texto: "Inglês: escrever em inglês o README ou ADR da semana, ou praticar conversação técnica", pilar: "ingles", fonte: "fixo" }]),
+ dia("qua", 3, ["arquitetura", "ingles"], [{ horas: 1, texto: "Estudo dirigido: fonte da etapa e pergunta da semana", pilar: "arquitetura", fonte: "curso" }, { horas: 1, texto: "Inglês · documentação do projeto", pilar: "ingles", fonte: "fixo" }]),
  dia("qui", 4, ["arquitetura"], [{ horas: 0.5, texto: "Estudo dirigido: conceito, aplicação e hipótese", pilar: "arquitetura", fonte: "curso" }, { horas: 1, texto: "Construção da entrega semanal", fonte: "lab" }]),
  dia("sex", 5, ["arquitetura"], [{ horas: 1.5, texto: "Construção da entrega semanal", fonte: "lab" }]),
  dia("sáb", 6, ["arquitetura"], [{ horas: 1.5, texto: "Construção da entrega semanal", fonte: "lab" }, { horas: 0.5, texto: "Validação da entrega", fonte: "lab" }]),
