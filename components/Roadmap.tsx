@@ -409,7 +409,7 @@ function Trilha({ onSelect }: { onSelect: (s: Sel) => void }) {
   const stats: [string, string][] = [["entregas e evidências", `${app.loaded ? pct(activities + evidence, total) : 0}%`], ["assuntos", `${topicsDone}/${assuntos.length}`], ["estudo dirigido", `${countDone(ALL_CURSO_IDS, done)}/${ALL_CURSO_IDS.length}`], ["laboratórios", `${labsComplete(done, valores)}/${laboratorios.length}`], ["marcos", `${countDone(ALL_MARCO_IDS, done)}/${ALL_MARCO_IDS.length}`]];
   return <section aria-labelledby="trilha-h">
     <div className="card p-5 sm:p-6">
-      <p className="label">36 ciclos · 144 semanas · {fmtMesAno(INICIO)} → {fmtMesAno(metaMes(36))} · 8h por semana</p>
+      <p className="label">36 ciclos · 144 semanas · {fmtMesAno(INICIO)} → {fmtMesAno(metaMes(36))} · 9h por semana</p>
       <h1 id="trilha-h" className="mt-1 max-w-[30ch] text-[26px] font-bold leading-tight tracking-tight">.NET, Arquitetura e Engenharia de IA</h1>
       <p className="mt-2 max-w-[75ch] text-[14.5px] leading-relaxed text-muted">Construa e opere uma central de suporte em ASP.NET Core com evidências e avaliações reproduzíveis. As quatro semanas restantes do ano são reserva.</p>
       <ol className="mt-4 flex flex-wrap gap-2">{ROTA.map(r => <li key={r.codigo} className="rounded-lg bg-surface2 px-3 py-2"><span className="block font-display text-[15px] font-bold">{r.codigo}</span><span className="text-[12px] text-muted">{r.quando} · {r.texto}</span></li>)}</ol>
@@ -503,7 +503,7 @@ function Leituras({ ls }: { ls: Leitura[] }) {
   </li>)}</ul>;
 }
 
-/* ───────── Cursos (Branas e Alura): fila própria ───────── */
+/* ───────── Cursos (Fidelis, Branas, Alura e documentação): fila própria ───────── */
 function Cursos({ h: hojeApi, onSelect }: { h: HojeApi; onSelect: (s: Sel) => void }) {
   const app = useApp(); const agora = useAgora(); const [verFeitos, setVerFeitos] = useState(false);
   const cursos = useMemo(() => progressoCursos(app.done), [app.done]);
@@ -513,7 +513,7 @@ function Cursos({ h: hojeApi, onSelect }: { h: HojeApi; onSelect: (s: Sel) => vo
   const avancavel = proximaTarefa(app.done, app.valores, new Set(), data ?? undefined)?.id;
   const horasSemana = SEMANA.reduce((s, d) => s + d.partes.reduce((t, p) => t + (p.fonte === "curso" ? p.horas : 0), 0), 0);
   const h = (min: number) => `${Math.round(min / 6) / 10}h`;
-  const grupos: [string, typeof cursos][] = [["Rodrigo Branas", cursos.filter(c => c.formacao === "ia" || c.formacao === "arq")], ["Alura", cursos.filter(c => c.formacao === "alura")], ["Documentação", cursos.filter(c => c.formacao === "leitura")]];
+  const grupos: [string, typeof cursos][] = [["Matheus Fidelis", cursos.filter(c => c.formacao === "fidelis")], ["Artigos de referência", cursos.filter(c => c.formacao === "artigo")], ["Rodrigo Branas", cursos.filter(c => c.formacao === "ia" || c.formacao === "arq")], ["Alura", cursos.filter(c => c.formacao === "alura")], ["Documentação", cursos.filter(c => c.formacao === "leitura")]];
   // Módulos na ordem da fila, numerados, com as sessões já feitas e a próxima sessão (para adiantar).
   // ok: o id original marcado (o useProgress o completa quando todas as sessões estão feitas); resto: minutos das sessões que faltam.
   const fila = useMemo(() => MODULOS_NA_FILA.map((m, i) => { const s = sessoesFeitas(m.id, app.done, app.valores); return { n: i + 1, m, ...s, ok: app.done.has(m.id), resto: minutosRestantes(m.id, app.done, app.valores), prox: proximaSessao(m.id, app.done, app.valores) }; }), [app.done, app.valores]);
@@ -552,7 +552,7 @@ function Cursos({ h: hojeApi, onSelect }: { h: HojeApi; onSelect: (s: Sel) => vo
       <div className="mt-3 grid gap-6">{grupos.map(([nome, cs]) => <section key={nome}><h3 className="label mb-2">{nome}</h3>
         <ul className="card divide-y divide-line-soft">{cs.map(c => { const ok = c.feitos === c.total, x = assuntoPendente(c.curso); return <li key={c.curso} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3">
           <div className="min-w-0 flex-1">{c.url ? <a href={c.url} target="_blank" rel="noreferrer" className={`font-medium hover:text-accent hover:underline ${ok ? "text-muted line-through" : ""}`}>{c.curso} ↗</a> : <span className={`font-medium ${ok ? "text-muted line-through" : ""}`}>{c.curso}</span>}
-            <p className="font-mono text-[11px] text-muted">{c.total > 1 ? `${c.feitos}/${c.total} ${c.formacao === "leitura" ? "leituras" : "módulos"} · ` : ""}{ok ? "concluído" : `faltam ${h(c.minutosRestantes)} de ${h(c.minutosTotal)}`}</p></div>
+            <p className="font-mono text-[11px] text-muted">{c.total > 1 ? `${c.feitos}/${c.total} ${c.formacao === "leitura" || c.formacao === "fidelis" || c.formacao === "artigo" ? "leituras" : "módulos"} · ` : ""}{ok ? "concluído" : `faltam ${h(c.minutosRestantes)} de ${h(c.minutosTotal)}`}</p></div>
           <span className="h-1.5 w-28 overflow-hidden rounded-full bg-surface2"><span className={`block h-full rounded-full ${ok ? "bg-ok" : "bg-accent"}`} style={{ width: `${pct(c.minutosTotal - c.minutosRestantes, c.minutosTotal)}%` }} /></span>
           {x && <Btn onClick={() => onSelect({ kind: "assunto", id: x })}>assunto</Btn>}
         </li>; })}</ul>

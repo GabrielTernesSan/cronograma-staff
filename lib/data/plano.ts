@@ -1,6 +1,10 @@
-export const plano: [number, string, string[], string][] = [
+import type { Pilar } from "../types";
+
+// Cada ciclo: mês, pilar, título, as quatro semanas e a entrega. Os ids derivam da posição (plano12-m<mes>), não do texto.
+export const plano: [number, Pilar, string, string[], string][] = [
   [
     1,
+    "arquitetura",
     "Arquitetura e contrato da API",
     [
       "Defina o fluxo de abertura e triagem de chamados. Faça o diagnóstico de ASP.NET Core, persistência e teste. Escreva três cenários de aceite.",
@@ -12,6 +16,7 @@ export const plano: [number, string, string[], string][] = [
   ],
   [
     2,
+    "ia",
     "Dados métricas e baseline",
     [
       "Defina rótulos e custos de erro. Monte casos representativos, revise exemplos ambíguos e separe desenvolvimento de teste por origem.",
@@ -23,6 +28,7 @@ export const plano: [number, string, string[], string][] = [
   ],
   [
     3,
+    "ia",
     "Integração de LLM em C Sharp",
     [
       "Estude tokens, contexto, geração e limites de saída. Teste um provedor com IChatClient e um cliente falso para os testes da API.",
@@ -34,6 +40,7 @@ export const plano: [number, string, string[], string][] = [
   ],
   [
     4,
+    "ia",
     "Recuperação e RAG com fontes",
     [
       "Crie um corpus de procedimentos com origem, versão, identificação estável e metadados de acesso. Implemente ingestão e busca textual como referência.",
@@ -45,6 +52,7 @@ export const plano: [number, string, string[], string][] = [
   ],
   [
     5,
+    "ia",
     "Avaliações e melhoria de qualidade",
     [
       "Defina o contrato de avaliação. Inclua perguntas simples, ambíguas e sem evidência. Registre trechos esperados e justificativas.",
@@ -56,6 +64,7 @@ export const plano: [number, string, string[], string][] = [
   ],
   [
     6,
+    "ia",
     "Identidade e segurança da aplicação",
     [
       "Mapeie dados, identidades, fronteiras e abusos com dados sintéticos. Defina quem pode ver cada documento.",
@@ -67,6 +76,7 @@ export const plano: [number, string, string[], string][] = [
   ],
   [
     7,
+    "arquitetura",
     "Persistência filas e resiliência",
     [
       "Modele a ingestão como processo assíncrono. Compare worker no mesmo serviço e fila externa a partir do volume do cenário.",
@@ -78,9 +88,10 @@ export const plano: [number, string, string[], string][] = [
   ],
   [
     8,
+    "cloud",
     "Entrega e observabilidade",
     [
-      "Reproduza o ambiente com Docker. Faça deploy em um único ambiente de teste e automatize build, testes e configuração.",
+      "Reproduza o ambiente com Docker. Descreva a infraestrutura como código com Bicep ou Terraform, faça deploy em um único ambiente de teste e automatize build, testes e configuração.",
       "Instrumente API, recuperação e chamadas de modelo com OpenTelemetry. Correlacione logs, métricas e traces por solicitação.",
       "Meça p95, erros e custo por resposta útil. Defina objetivos de serviço com base na linha de base e explicite o orçamento.",
       "Simule degradação controlada e confirme alerta, diagnóstico e rollback. Documente como executar o exercício novamente."
@@ -89,6 +100,7 @@ export const plano: [number, string, string[], string][] = [
   ],
   [
     9,
+    "ia",
     "Ferramentas workflows e agentes",
     [
       "Implemente uma consulta de status por função C# e um fluxo determinístico de referência. Aplique autorização fora do modelo.",
@@ -100,6 +112,7 @@ export const plano: [number, string, string[], string][] = [
   ],
   [
     10,
+    "ia",
     "Treino e inferência de modelos",
     [
       "Treine uma rede pequena em PyTorch num dataset público. Relacione loss, gradiente, validação e sobreajuste ao resultado observado.",
@@ -111,6 +124,7 @@ export const plano: [number, string, string[], string][] = [
   ],
   [
     11,
+    "cloud",
     "Arquitetura distribuída e capacidade",
     [
       "Estime tráfego, concorrência e volume de ingestão. Compare limites do monólito com a opção de separar só o worker.",
@@ -122,17 +136,19 @@ export const plano: [number, string, string[], string][] = [
   ],
   [
     12,
+    "arquitetura",
     "Entrega final e comunicação técnica",
     [
       "Selecione três jornadas da demo, incluindo ausência de evidência e falha do provedor. Congele um conjunto de comparação para a apresentação.",
       "Organize README, C4, ADRs, conjunto de avaliação, execução local e resultados. Reproduza tudo em um ambiente limpo.",
-      "Grave uma demo curta e escreva um resumo técnico em inglês. Pratique defender a escolha de arquitetura e uma limitação do modelo.",
+      "Grave uma demo curta e escreva um resumo técnico em inglês. Pratique defender a escolha de arquitetura e uma limitação do modelo, e faça uma simulação de system design de 45 minutos em inglês.",
       "Peça a alguém para executar a demo e criticar as decisões. Feche com os resultados medidos e as três próximas melhorias por impacto."
     ],
     "Portfólio com versão tagueada, demo reproduzível, evidências e discussão de trade-offs."
   ],
   [
     13,
+    "arquitetura",
     "Evolução de arquitetura e contratos",
     [
       "Reabra os ADRs do ano 1. Descreva dois novos cenários de uso e indique quais decisões precisam ser revistas.",
@@ -144,6 +160,7 @@ export const plano: [number, string, string[], string][] = [
   ],
   [
     14,
+    "arquitetura",
     "Eventos outbox e mensageria",
     [
       "Escolha um fluxo em que a perda do evento afeta o usuário. Compare chamada síncrona, fila e publicação por outbox.",
@@ -155,6 +172,7 @@ export const plano: [number, string, string[], string][] = [
   ],
   [
     15,
+    "cloud",
     "Confiabilidade e resposta a incidentes",
     [
       "Defina indicadores centrados no usuário para API, ingestão e resposta com fontes. Escolha SLOs com base na linha de base.",
@@ -166,6 +184,7 @@ export const plano: [number, string, string[], string][] = [
   ],
   [
     16,
+    "ia",
     "Segurança e privacidade por desenho",
     [
       "Atualize o threat model para serviços, usuários, documentos e provedores. Classifique dados por finalidade e acesso.",
@@ -177,6 +196,7 @@ export const plano: [number, string, string[], string][] = [
   ],
   [
     17,
+    "ia",
     "Qualidade de dados e machine learning aplicado",
     [
       "Defina contrato de dados e protocolo de anotação para novos chamados. Identifique duplicatas e conflito de rótulos.",
@@ -188,6 +208,7 @@ export const plano: [number, string, string[], string][] = [
   ],
   [
     18,
+    "ia",
     "IA multimodal e rastreabilidade",
     [
       "Monte amostras públicas ou sintéticas de formulários com imagens e tabelas. Defina campos esperados e evidências.",
@@ -199,6 +220,7 @@ export const plano: [number, string, string[], string][] = [
   ],
   [
     19,
+    "ia",
     "Avaliação avançada e decisão experimental",
     [
       "Separe conjuntos de desenvolvimento, regressão e teste retido por origem ou tempo.",
@@ -210,6 +232,7 @@ export const plano: [number, string, string[], string][] = [
   ],
   [
     20,
+    "ia",
     "Recuperação avançada em RAG",
     [
       "Catalogue erros da busca atual: trecho ausente, referência errada, dado obsoleto e falta de autorização.",
@@ -221,6 +244,7 @@ export const plano: [number, string, string[], string][] = [
   ],
   [
     21,
+    "ia",
     "Ferramentas e workflows com estado",
     [
       "Separe passos determinísticos de decisões do modelo. Modele estados, prazos e condições de interrupção.",
@@ -232,6 +256,7 @@ export const plano: [number, string, string[], string][] = [
   ],
   [
     22,
+    "cloud",
     "Modelos locais e serviço de inferência",
     [
       "Defina hardware, licenças e tarefa. Compare um modelo pequeno local com o serviço hospedado.",
@@ -243,6 +268,7 @@ export const plano: [number, string, string[], string][] = [
   ],
   [
     23,
+    "cloud",
     "Operação de modelos e gestão de custo",
     [
       "Meça custo por tarefa útil, por modelo e por tipo de jornada, com limite de orçamento.",
@@ -254,17 +280,19 @@ export const plano: [number, string, string[], string][] = [
   ],
   [
     24,
+    "arquitetura",
     "Integração e defesa técnica",
     [
       "Selecione três jornadas que combinem API, recuperação, avaliação e operação em falhas planejadas.",
       "Crie um roteiro reproduzível e rode os testes, o comparativo de qualidade e o procedimento de recuperação.",
-      "Escreva um estudo de caso em inglês com uma decisão de arquitetura, números e limites verificáveis.",
+      "Escreva um estudo de caso em inglês com uma decisão de arquitetura, números e limites verificáveis. Faça uma simulação de system design de 45 minutos em inglês.",
       "Apresente o sistema para revisão e converta o feedback em um backlog priorizado para o ano 3."
     ],
     "Versão de referência do ano 2, demo e estudo de caso com evidências."
   ],
   [
     25,
+    "arquitetura",
     "Arquitetura evolutiva e critérios de mudança",
     [
       "Revise o mapa do ano 2. Separe limites atuais, hipóteses e decisões que precisariam mudar sob crescimento.",
@@ -276,6 +304,7 @@ export const plano: [number, string, string[], string][] = [
   ],
   [
     26,
+    "arquitetura",
     "Migração gradual e compatibilidade",
     [
       "Selecione uma parte da API existente para substituir sem parar a jornada do usuário.",
@@ -287,6 +316,7 @@ export const plano: [number, string, string[], string][] = [
   ],
   [
     27,
+    "arquitetura",
     "Plataforma de IA e isolamento por tenant",
     [
       "Modele dois tenants fictícios com permissões, volume e custo diferentes. Compare isolamento lógico e físico.",
@@ -298,6 +328,7 @@ export const plano: [number, string, string[], string][] = [
   ],
   [
     28,
+    "ia",
     "Governança de dados e ciclo de vida",
     [
       "Faça o inventário de conjuntos, índices, artefatos e responsáveis. Registre origem e propósito dos dados.",
@@ -309,6 +340,7 @@ export const plano: [number, string, string[], string][] = [
   ],
   [
     29,
+    "ia",
     "Personalização e ajuste fino com critério",
     [
       "Escolha uma falha de comportamento observada e declare a hipótese. Compare prompt, recuperação e ajuste de um modelo pequeno.",
@@ -320,6 +352,7 @@ export const plano: [number, string, string[], string][] = [
   ],
   [
     30,
+    "ia",
     "Inferência no edge e multimodal",
     [
       "Defina uma jornada com limite de conectividade ou privacidade. Monte entradas e falhas representativas.",
@@ -331,6 +364,7 @@ export const plano: [number, string, string[], string][] = [
   ],
   [
     31,
+    "cloud",
     "Resiliência e continuidade de serviço",
     [
       "Classifique jornadas por impacto e proponha objetivos de recuperação de tempo e de dados.",
@@ -342,6 +376,7 @@ export const plano: [number, string, string[], string][] = [
   ],
   [
     32,
+    "cloud",
     "Capacidade e arquitetura para escala",
     [
       "Monte cenários de carga e custo com premissas explícitas. Separe tráfego de busca e ingestão.",
@@ -353,6 +388,7 @@ export const plano: [number, string, string[], string][] = [
   ],
   [
     33,
+    "ia",
     "Avaliação contínua e operação de qualidade",
     [
       "Mapeie onde coletar feedback sem expor conteúdo e defina amostragem para revisão humana.",
@@ -364,6 +400,7 @@ export const plano: [number, string, string[], string][] = [
   ],
   [
     34,
+    "arquitetura",
     "Liderança técnica e adoção responsável",
     [
       "Escolha um problema concreto do time e escreva uma proposta de adoção com hipótese e medida de sucesso.",
@@ -375,6 +412,7 @@ export const plano: [number, string, string[], string][] = [
   ],
   [
     35,
+    "arquitetura",
     "System design e defesa em entrevistas",
     [
       "Faça uma entrevista simulada em português sobre RAG, consistência e resiliência usando números e hipóteses.",
@@ -386,6 +424,7 @@ export const plano: [number, string, string[], string][] = [
   ],
   [
     36,
+    "arquitetura",
     "Projeto integrador e plano de continuidade",
     [
       "Defina critérios de saída para qualidade, segurança, operação e capacidade com base no que mediu.",

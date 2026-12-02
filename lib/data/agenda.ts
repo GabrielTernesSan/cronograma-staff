@@ -12,7 +12,7 @@ export type TipoTarefa = "leitura" | "pratica" | "lab" | "evidencia";
 export type Tarefa = {
   id: string; baseId: string; ultima: boolean; sessao?: [number, number];
   mes: number; assuntoId?: string; texto: string; minutos: number; tipo: TipoTarefa; url?: string;
-  // Módulo de curso (Branas ou Alura): tem fila própria nas partes com fonte "curso".
+  // Módulo de curso (Fidelis, Branas, Alura ou documentação): vem da fila de cursos e ocupa as partes com fonte "curso".
   curso?: boolean;
   // Para a interface: título sem o prefixo do texto, de onde vem e o formato da leitura.
   titulo?: string; fonte?: string; formato?: TipoLeitura;
@@ -28,6 +28,8 @@ const fatiar = (baseId: string, b: Base): Tarefa[] => {
   return Array.from({ length: n }, (_, i) => ({ ...b, minutos: minutos + (i < b.minutos % n ? 1 : 0), id: `${baseId}~s${i + 1}`, baseId, ultima: i === n - 1, sessao: [i + 1, n] as [number, number] }));
 };
 
+// Semana do plano de cada módulo de curso: as fontes da semana vêm antes da atividade dela.
+const semanaDoModulo = new Map(MODULOS.map(m => [m.id, m.semana]));
 const doMes = (mes: number): Tarefa[] => {
   const xs = assuntosDoMes(mes), lab = laboratorios[mes - 1];
   const teoria = xs.flatMap(x => [
@@ -36,7 +38,7 @@ const doMes = (mes: number): Tarefa[] => {
   ]).flat();
   const atividades = lab ? lab.atividades.map((a, i) => fatiar(a.id, { mes, tipo: "lab", texto: a.texto, titulo: a.texto, minutos: i === 3 ? 360 : 390 })) : [];
   const evid = lab ? [{ id: `${lab.id}-evid`, baseId: `${lab.id}-evid`, ultima: true, mes, tipo: "evidencia" as const, texto: `Registrar as evidências do laboratório M${String(mes).padStart(2, "0")} (abrir o mês e preencher)`, minutos: 30 }] : [];
-  return [...atividades.flatMap((atividade, i) => [...teoria.filter(t => t.baseId === MODULOS[(mes - 1) * 4 + i].id), ...atividade]), ...evid];
+  return [...atividades.flatMap((atividade, i) => [...teoria.filter(t => semanaDoModulo.get(t.baseId) === (mes - 1) * 4 + i + 1), ...atividade]), ...evid];
 };
 
 export const TAREFAS: Tarefa[] = Array.from({ length: DURACAO_MESES }, (_, i) => doMes(i + 1)).flat();

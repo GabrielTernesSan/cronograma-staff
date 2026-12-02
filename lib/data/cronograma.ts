@@ -43,7 +43,7 @@ export type Fonte = "curso" | "teoria" | "pratica" | "tudo" | "lab" | "fixo";
 export type Parte = { horas: number; texto: string; pilar?: Pilar; tambem?: Pilar; fonte: Fonte };
 const dia = (dia: string, dow: number, pilares: Pilar[], partes: Parte[]) => ({ dia, dow, pilares, partes, horas: partes.reduce((t, p) => t + p.horas, 0) });
 export const SEMANA = [
- dia("qua", 3, ["arquitetura"], [{ horas: 1, texto: "Estudo dirigido: fonte da etapa e pergunta da semana", pilar: "arquitetura", fonte: "curso" }]),
+ dia("qua", 3, ["arquitetura", "ingles"], [{ horas: 1, texto: "Estudo dirigido: fonte da etapa e pergunta da semana", pilar: "arquitetura", fonte: "curso" }, { horas: 1, texto: "Inglês: escrever em inglês o README ou ADR da semana, ou praticar conversação técnica", pilar: "ingles", fonte: "fixo" }]),
  dia("qui", 4, ["arquitetura"], [{ horas: 0.5, texto: "Estudo dirigido: conceito, aplicação e hipótese", pilar: "arquitetura", fonte: "curso" }, { horas: 1, texto: "Construção da entrega semanal", fonte: "lab" }]),
  dia("sex", 5, ["arquitetura"], [{ horas: 1.5, texto: "Construção da entrega semanal", fonte: "lab" }]),
  dia("sáb", 6, ["arquitetura"], [{ horas: 1.5, texto: "Construção da entrega semanal", fonte: "lab" }, { horas: 0.5, texto: "Validação da entrega", fonte: "lab" }]),
@@ -58,7 +58,7 @@ export const diaDeEstudo = (iso: string): DiaSemana | undefined => DIAS_EXTRAS[i
 /** Dias de estudo da semana que começa na segunda segIso, em ordem (seg → dom). */
 export const diasDaSemana = (segIso: string) => Array.from({ length: 7 }, (_, i) => diaDeEstudo(addDias(segIso, i))).filter((d): d is DiaSemana => !!d);
 export const META_SEMANA = 6; // horas marcadas para a semana contar na ofensiva
-export const RITMO_NOTA = "8h por semana: 1h30 de estudo dirigido, 4h de construção, 1h30 de validação e 1h de revisão. Revise em 1, 7 e 21 dias. A quarta semana consolida a entrega; use as quatro semanas restantes do ano como reserva. Se perder uma semana, retome pela entrega pendente.";
+export const RITMO_NOTA = "9h por semana: 1h30 de estudo dirigido, 4h de construção, 1h30 de validação, 1h de revisão e 1h de inglês. Revise em 1, 7 e 21 dias. A quarta semana consolida a entrega; use as quatro semanas restantes do ano como reserva. Se perder uma semana, retome pela entrega pendente.";
 
 export const MERCADO_DADOS = [
   "IA virou requisito básico: aparece em 42% das descrições de vaga de software em 2026, contra 8% em 2022.",
