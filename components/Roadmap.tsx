@@ -19,7 +19,7 @@ const DOT: Record<Pilar, string> = { arquitetura: "bg-accent", ia: "bg-measure",
 const ANOS = [1, 2, 3].map(n => ({ n, nome: `Ano ${n} · 48 semanas de estudo`, meses: periodo((n - 1) * 12 + 1, n * 12) }));
 type Sel = { kind: "assunto"; id: string } | { kind: "mes"; mes: number } | { kind: "tri"; id: string } | { kind: "revisao" } | { kind: "atrasos" } | null;
 
-const ABAS = [{ id: "hoje", t: "Hoje" }, { id: "semana", t: "Semana" }, { id: "trilha", t: "Trilha" }, { id: "cursos", t: "Cursos" }] as const;
+const ABAS = [{ id: "hoje", t: "Hoje" }, { id: "semana", t: "Semana" }, { id: "trilha", t: "Trilha" }, { id: "cursos", t: "Cursos" }, { id: "projetos", t: "Projetos" }] as const;
 type Aba = (typeof ABAS)[number]["id"];
 // Data do navegador só depois de montar (o HTML estático não sabe que dia é).
 const useAgora = () => { const [d, setD] = useState<Date | null>(null); useEffect(() => setD(new Date()), []); return d; };
@@ -40,15 +40,53 @@ export function Roadmap() {
     </header>
     <main className="mx-auto mt-6 max-w-[1180px] px-4 sm:mt-8 sm:px-6">
       {aba === "hoje" && <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_19rem]">
-        <Hoje h={hojeApi} onSelect={setSel} />
+        <Hoje h={hojeApi} onSelect={setSel} onAbrirProjeto={() => setAba("projetos")} />
         {agora && <aside className="grid gap-4"><RevisaoHoje hoje={agora} onSelect={setSel} /><AtrasosHoje hoje={agora} onSelect={setSel} /><SemanaResumo hoje={agora} onAbrir={() => setAba("semana")} /></aside>}
       </div>}
       {aba === "semana" && <Semana h={hojeApi} onSelect={setSel} />}
       {aba === "trilha" && <Trilha onSelect={setSel} />}
       {aba === "cursos" && <Cursos h={hojeApi} onSelect={setSel} />}
+      {aba === "projetos" && <Projetos onAbrirCiclo={() => setSel({ kind: "mes", mes: 1 })} />}
     </main>
     <Drawer sel={sel} h={hojeApi} onClose={() => setSel(null)} onSelect={setSel} />
   </div>;
+}
+
+function Projetos({ onAbrirCiclo }: { onAbrirCiclo: () => void }) {
+  return <section aria-labelledby="projetos-h" className="card p-5 sm:p-6">
+    <div className="max-w-3xl space-y-6">
+      <div>
+        <h1 id="projetos-h" className="text-[28px] font-bold tracking-tight">Projetos</h1>
+        <h2 className="mt-3 text-xl font-semibold">Central de suporte</h2>
+        <p className="mt-2 text-[14px] leading-relaxed text-muted">Você vai construir uma API em ASP.NET Core para uma equipe de suporte. Uma pessoa abre um chamado descrevendo o problema. Um atendente analisa o chamado e define sua prioridade para organizar a fila de atendimento.</p>
+        <p className="mt-2 text-[14px] leading-relaxed text-muted">O projeto evolui para consultar procedimentos de suporte, responder com fontes e sugerir ações. Use dados sintéticos ou públicos ao longo da trilha.</p>
+      </div>
+
+      <div className="rounded-xl border border-line bg-surface2/60 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="font-semibold">Primeira entrega</h3>
+          <Btn onClick={onAbrirCiclo}>Abrir ciclo 1</Btn>
+        </div>
+        <p className="mt-2 text-[14px] leading-relaxed text-muted">O primeiro ciclo entrega a abertura e a triagem de chamados em uma API modular com PostgreSQL. Na primeira semana, descreva esse fluxo e escreva três cenários de aceite. A implementação vem nas semanas seguintes.</p>
+      </div>
+
+      <div>
+        <h3 className="font-semibold">Como começar o README</h3>
+        <p className="mt-2 text-[14px] leading-relaxed text-muted">Se ainda não tem o repositório da API, comece com uma pasta própria, por exemplo <code>support-ticket-api</code>. Crie um <code>README.md</code> na raiz e use este rascunho em inglês como ponto de partida.</p>
+        <pre className="mt-3 whitespace-pre-wrap break-words rounded-xl border border-line bg-bg p-4 font-mono text-[13px] leading-relaxed"><code>{`# Support Ticket API
+
+An ASP.NET Core API for a support team to receive and triage tickets.
+A requester describes a problem, and a support agent sets its priority.
+
+## First milestone
+
+- A requester can open a ticket with a title and a description.
+- A ticket without a description is rejected.
+- A support agent can set the priority of an open ticket.`}</code></pre>
+        <p className="mt-3 text-[14px] leading-relaxed text-muted">O ADR é um registro de decisão de arquitetura. No primeiro ciclo, você vai usá-lo para explicar por que começou com um monólito modular, quais alternativas considerou e quais consequências aceitou.</p>
+      </div>
+    </div>
+  </section>;
 }
 
 function SyncStatus() {
@@ -103,7 +141,7 @@ const fmtSessoes = (g: Tarefa[]) => { const [i, n] = g[0].sessao ?? [1, 1], j = 
 type HojeApi = ReturnType<typeof useHoje>;
 /** Ids já fixados no painel Hoje: o dia de hoje (ou a prévia do próximo dia, em dia livre) mais as adiantadas de hoje. */
 const idsFixos = (hoje: DiaHoje | null, proximo: DiaHoje | null, extra: Tarefa[]) => { const d = hoje ?? proximo; return d ? [...d.partes.flatMap(p => p.tarefas.map(t => t.id)), ...extra.map(t => t.id)] : extra.map(t => t.id); };
-function Hoje({ h, onSelect }: { h: HojeApi; onSelect: (s: Sel) => void }) {
+function Hoje({ h, onSelect, onAbrirProjeto }: { h: HojeApi; onSelect: (s: Sel) => void; onAbrirProjeto: () => void }) {
   const a = useApp(); const { data, hoje, extra, proximo, antesDoInicio, adiantar } = h;
   if (!data) return <section className="card p-5 sm:p-6"><p className="label">Hoje</p><p className="mt-3 text-muted">Carregando as tarefas…</p></section>;
   const dia = hoje ?? proximo; const seg = dia ? segunda(paraData(dia.data)) : null;
@@ -139,7 +177,10 @@ function Hoje({ h, onSelect }: { h: HojeApi; onSelect: (s: Sel) => void }) {
     {!hoje && proximo && <p className="mt-4 rounded-lg bg-surface2 px-4 py-2.5 text-[14px] text-muted">{antesDoInicio ? `Segunda e terça são livres; o primeiro estudo é ${fmtDiaSemana(proximo.data)}.` : `Hoje é dia livre. Abaixo, a prévia de ${fmtDiaSemana(proximo.data)}.`}</p>}
     {dia && seg && proximoItem && !aguardandoAno && <>
       <div className="mt-5 rounded-xl border border-line bg-surface2/60 px-4 py-3">
-        <h2 className="text-[14px] font-semibold">Projeto da trilha · Central de suporte</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-[14px] font-semibold">Projeto da trilha · Central de suporte</h2>
+          <Btn onClick={onAbrirProjeto}>Ver projeto e exemplo de README</Btn>
+        </div>
         <p className="mt-1 text-[13px] leading-relaxed text-muted">{CONTEXTO}</p>
       </div>
       <PartesDoDia dia={dia} seg={seg} ativo={!!hoje} onSelect={onSelect} />
